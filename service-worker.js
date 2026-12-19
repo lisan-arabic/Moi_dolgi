@@ -1,5 +1,5 @@
 /* «Мои долги» — сервис-воркер версии 2 */
-const CACHE = 'moi-dolgi-v2-2';
+const CACHE = 'moi-dolgi-v3-1';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

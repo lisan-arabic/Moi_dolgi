@@ -185,6 +185,43 @@ textarea.input{min-height:80px;resize:vertical}
 .badge.due{background:var(--surface-2);color:var(--muted)}
 .meta{font-size:13px;color:var(--muted);margin-top:8px}
 .comment{font-size:14px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+.swipe{position:relative;border-radius:var(--radius);overflow:hidden}
+.swipe-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-weight:900;color:#fff;border-radius:var(--radius)}
+.swipe-bg .l,.swipe-bg .r{opacity:0}
+.swipe.go-right .swipe-bg{background:linear-gradient(90deg,var(--green),#2dd4bf)}.swipe.go-right .swipe-bg .l{opacity:1}
+.swipe.go-left .swipe-bg{background:linear-gradient(270deg,var(--red),#fb923c)}.swipe.go-left .swipe-bg .r{opacity:1}
+.swipe .card{touch-action:pan-y;will-change:transform}
+.swipe .card.dragging{transition:none!important;animation:none}
+.tabsrow{display:flex;gap:8px;align-items:center;margin-top:12px}
+.tabsrow .seg-tabs{flex:1;margin-top:0}
+.filter-btn{width:52px;height:52px;border-radius:16px;background:var(--surface-2);display:grid;place-items:center;position:relative;flex:none}
+.filter-btn svg{width:22px;height:22px}
+.filter-btn.on{background:var(--solid);color:var(--accent);box-shadow:var(--shadow)}
+.filter-btn .dot{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.fpanel{margin-top:10px;padding:12px;border-radius:18px;background:var(--surface-2);animation:slideDown .25s ease}
+.fpanel .lbl{font-size:12px;font-weight:800;color:var(--muted);margin:2px 0 6px}
+.fpanel .chips{margin-top:0}
+.fpanel .chips button.active{background:var(--solid)}
+.fpanel .switch2{margin-top:4px;display:inline-flex;background:var(--solid)}
+.fpanel .switch2 button.active{background:var(--surface-2)}
+.quick{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.quick button{min-height:40px;padding:0 14px;border-radius:999px;background:var(--surface-2);font-weight:800;font-size:14px}
+.quick button:active{transform:scale(.95)}
+.acts{display:flex;flex-direction:column;gap:8px}
+.acts button{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:16px;background:var(--surface-2);font-weight:800;font-size:16px;text-align:left}
+.acts button .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:var(--solid)}
+.acts button.ok{background:var(--green-bg);color:var(--green)}
+.acts button.del{color:var(--red)}
+.hint-swipe{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.progress{width:min(260px,80%);height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-3));transition:width .2s}
+:root.big body{font-size:19px}
+:root.big .headline{font-size:20px} :root.big .headline .n{font-size:30px}
+:root.big .name{font-size:22px} :root.big .amount{font-size:24px}
+:root.big .btn{min-height:60px;font-size:19px}
+:root.big .meta,:root.big .badge{font-size:15px}
+:root.big .seg-tabs button{font-size:16px;min-height:52px}
+:root.big .acts button{min-height:64px;font-size:19px}
 .card-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
 .card-actions button{min-height:44px;border-radius:12px;background:var(--surface-2);font-size:13px;font-weight:800;padding:0 4px}
 .card-actions .ok{background:var(--green-bg);color:var(--green)}
@@ -278,9 +315,6 @@ textarea.input{min-height:80px;resize:vertical}
         <div class="coin-scene" aria-hidden="true"><div class="coin"><i></i><span>₽</span><span class="back">₽</span></div></div>
         <h1>Мои долги</h1>
       </div>
-      <button class="icon-btn" id="undoBtn" aria-label="Отменить последнее действие" title="Отменить последнее действие" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
-      </button>
       <button class="icon-btn" id="menuBtn" aria-label="Меню" aria-haspopup="true">
         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
       </button>
@@ -305,48 +339,45 @@ textarea.input{min-height:80px;resize:vertical}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
       </button>
     </div>
-    <div class="mic-hint" id="micHint">Нажми и скажи: «долг Амиру 3000 до пятницы» или «Амир вернул 1000»</div>
+    <div class="mic-hint" id="micHint">Нажми и скажи</div>
+    <div class="progress hidden" id="voiceProgress"><i id="voiceBar"></i></div>
     <div class="live-text" id="liveText"></div>
     <div class="notice hidden" id="micNotice"></div>
   </section>
 
   <button class="btn primary block" id="addManualBtn">+ Добавить вручную</button>
-  <form class="phrase" id="phraseForm" autocomplete="off">
-    <input class="input" id="phraseInput" placeholder="Или напиши: «Ахмед взял 500»" enterkeyhint="go" aria-label="Фраза о долге">
-    <button class="btn ghost" type="submit" aria-label="Разобрать фразу">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-    </button>
-  </form>
-
-  <div class="search">
+  <div class="search hidden" id="searchBox">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     <input class="input" id="searchInput" placeholder="Поиск по имени" type="search" autocomplete="off" aria-label="Поиск по имени">
   </div>
 
-  <div class="seg-tabs" role="tablist" id="tabs">
-    <button class="active" data-tab="active">Активные</button>
-    <button data-tab="returned">Возвращённые</button>
-    <button data-tab="all">Все</button>
+  <div class="tabsrow">
+    <div class="seg-tabs" role="tablist" id="tabs">
+      <button class="active" data-tab="active">Активные</button>
+      <button data-tab="returned">Возвращённые</button>
+      <button data-tab="all">Все</button>
+    </div>
+    <button class="filter-btn" id="filterBtn" aria-label="Фильтр" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M6 12h12M10 19h4"/></svg></button>
   </div>
-
-  <div class="chips" id="dateChips">
-    <button class="active" data-range="all">Всё время</button>
-    <button data-range="week">Неделя</button>
-    <button data-range="month">Месяц</button>
-    <button data-range="period">Период</button>
-  </div>
-  <div class="period hidden" id="periodBox">
-    <div><label for="pFrom">С</label><input class="input" type="date" id="pFrom"></div>
-    <div><label for="pTo">По</label><input class="input" type="date" id="pTo"></div>
-  </div>
-
-  <div class="viewtoggle">
-    <span class="count" id="countLine"></span>
+  <div class="fpanel hidden" id="fpanel">
+    <div class="lbl">Период</div>
+    <div class="chips" id="dateChips">
+      <button class="active" data-range="all">Всё время</button>
+      <button data-range="week">Неделя</button>
+      <button data-range="month">Месяц</button>
+      <button data-range="period">Свой</button>
+    </div>
+    <div class="period hidden" id="periodBox">
+      <div><label for="pFrom">С</label><input class="input" type="date" id="pFrom"></div>
+      <div><label for="pTo">По</label><input class="input" type="date" id="pTo"></div>
+    </div>
+    <div class="lbl" style="margin-top:10px">Показать</div>
     <div class="switch2" id="viewSwitch">
       <button class="active" data-view="list">Списком</button>
       <button data-view="people">По людям</button>
     </div>
   </div>
+  <div class="viewtoggle"><span class="count" id="countLine"></span></div>
 
   <section class="list" id="list"></section>
 </main>
@@ -380,7 +411,7 @@ function daysUntil(s, today){ const d = parseYmd(s); if(!d) return null; return 
 const KEY = 'moi-dolgi-v1';           // тот же ключ, что и в первой версии: старые записи не теряются
 let state = load();
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
-function defaultSettings(){ return {currency:'₽', pinHash:null, pinSalt:null, notify:false, notified:{}, installDismissed:false}; }
+function defaultSettings(){ return {currency:'₽', pinHash:null, pinSalt:null, notify:false, notified:{}, installDismissed:false, big:false, lastBackup:null, backupSnoozed:null}; }
 function load(){
   try{
     let raw = localStorage.getItem(KEY);
@@ -510,7 +541,7 @@ function undo(){
   toast('Отменено: ' + step.label);
   updateUndoBtn();
 }
-function updateUndoBtn(){ document.getElementById('undoBtn').disabled = !undoStack.length; }
+function updateUndoBtn(){}
 /* Любое изменение данных проходит через change(): так у каждого шага есть отмена */
 function change(label, fn, snackText){
   pushUndo(label);
@@ -776,6 +807,10 @@ function render(){
   } else periodLine.classList.add('hidden');
 
   renderBanners();
+  document.getElementById('searchBox').classList.toggle('hidden', !(state.debts.length > 10 || query.trim()));
+  const fb = document.getElementById('filterBtn');
+  const dot = fb.querySelector('.dot');
+  if(range !== 'all' || view !== 'list'){ if(!dot) fb.insertAdjacentHTML('beforeend','<span class="dot"></span>'); } else if(dot) dot.remove();
 
   if(view === 'people'){ renderPeople(items); return; }
   document.getElementById('countLine').textContent = items.length ? `Записей: ${items.length}` : '';
@@ -801,23 +836,17 @@ function cardHtml(d, i){
   const rem = remaining(d), p = paid(d);
   const dirLbl = d.direction==='owed' ? 'Мне должны' : 'Я должен';
   const ret = d.status==='returned';
-  return `<article class="card ${d.direction} ${ret?'returned':''}" data-id="${esc(d.id)}" style="animation-delay:${Math.min(i,8)*40}ms">
+  return `<div class="swipe" data-id="${esc(d.id)}"><div class="swipe-bg"><span class="l">${ret?'↺ В активные':'✓ Вернул'}</span><span class="r">Удалить ✕</span></div><article class="card ${d.direction} ${ret?'returned':''}" data-id="${esc(d.id)}" style="animation-delay:${Math.min(i,8)*40}ms">
     <div class="card-top">
       <div>
-        <button class="name" data-act="person">${esc(d.name)}</button>
+        <span class="name">${esc(d.name)}</span>
         <div class="badges"><span class="badge ${d.direction}">${dirLbl}</span>${ret?'<span class="badge done">Возвращён</span>':''}${dueBadge(d)}</div>
       </div>
       <div class="amount">${money(ret ? d.amount : rem)}${(!ret && p>0) ? `<small>из ${money(d.amount)}</small>` : ''}</div>
     </div>
     ${d.comment ? `<div class="comment">${esc(d.comment)}</div>` : ''}
     <div class="meta">Записано: ${fmtDate(d.createdAt)}${ret && d.returnedAt ? `<br>Возвращён: ${fmtDate(d.returnedAt)}` : ''}</div>
-    <div class="card-actions">
-      ${ret ? `<button data-act="restore">В активные</button>` : `<button class="ok" data-act="return">Возвращён</button>`}
-      <button data-act="partial" ${ret?'disabled':''}>Частично</button>
-      <button data-act="edit">Изменить</button>
-      <button class="del" data-act="delete">Удалить</button>
-    </div>
-  </article>`;
+  </article></div>`;
 }
 /* «По людям»: одна строка на человека или магазин */
 function renderPeople(items){
@@ -845,19 +874,83 @@ function renderPeople(items){
   }).join('');
 }
 
+/* Нажатие на карточку открывает действия, свайп вправо — «Вернул», влево — удалить */
+let swipeLock = false;
 listEl.addEventListener('click', e => {
   const pr = e.target.closest('[data-person]');
   if(pr){ openPerson(pr.dataset.person); return; }
-  const btn = e.target.closest('[data-act]'); if(!btn || btn.disabled) return;
-  const card = btn.closest('.card'); const d = state.debts.find(x=>x.id===card.dataset.id); if(!d) return;
-  const act = btn.dataset.act;
-  if(act==='person') return openPerson(d.name);
-  if(act==='return') return markReturned(d, card);
-  if(act==='restore') return restore(d, card);
-  if(act==='partial') return openPartial(d);
-  if(act==='edit') return openForm({debt:d});
-  if(act==='delete') return confirmDialog('Удалить этот долг?', `${d.name}, ${money(d.amount)}`, 'Удалить', () => removeDebt(d, card));
+  if(swipeLock) return;
+  const card = e.target.closest('.card'); if(!card) return;
+  const d = state.debts.find(x=>x.id===card.dataset.id); if(!d) return;
+  openActions(d, card);
 });
+(function(){
+  let sx=0, sy=0, dx=0, card=null, wrap=null, active=false, decided=false;
+  listEl.addEventListener('touchstart', e => {
+    const c = e.target.closest('.swipe .card'); if(!c) return;
+    card = c; wrap = c.parentElement; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; active = true; decided = false;
+  }, {passive:true});
+  listEl.addEventListener('touchmove', e => {
+    if(!active || !card) return;
+    const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+    if(!decided){ if(Math.abs(x) < 10 && Math.abs(y) < 10) return; decided = true; if(Math.abs(y) > Math.abs(x)){ active = false; card = null; return; } }
+    dx = x; card.classList.add('dragging');
+    card.style.transform = `translateX(${dx}px) rotate(${dx/40}deg)`;
+    wrap.classList.toggle('go-right', dx > 20); wrap.classList.toggle('go-left', dx < -20);
+  }, {passive:true});
+  const end = () => {
+    if(!card){ active = false; return; }
+    const c = card, w = wrap, moved = dx;
+    c.classList.remove('dragging'); c.style.transition = 'transform .25s ease';
+    active = false; card = null; dx = 0;
+    if(Math.abs(moved) > 10){ swipeLock = true; setTimeout(()=>{ swipeLock = false; }, 350); }
+    const d = state.debts.find(x=>x.id===c.dataset.id);
+    const limit = Math.min(110, c.offsetWidth * .3);
+    if(d && moved > limit){
+      c.style.transform = 'translateX(110%)';
+      setTimeout(() => { if(d.status==='returned') restore(d, null); else markReturned(d, null); }, 180);
+    } else if(d && moved < -limit){
+      c.style.transform = ''; w.classList.remove('go-left','go-right');
+      confirmDialog('Удалить этот долг?', `${d.name}, ${money(d.amount)}`, 'Удалить', () => removeDebt(d, w));
+    } else { c.style.transform = ''; setTimeout(()=>w.classList.remove('go-left','go-right'), 200); }
+  };
+  listEl.addEventListener('touchend', end); listEl.addEventListener('touchcancel', end);
+})();
+
+function openActions(d, card){
+  const ret = d.status === 'returned';
+  const wrap = card ? card.closest('.swipe') : null;
+  openSheet(`<h2>${esc(d.name)} · ${money(ret ? d.amount : remaining(d))}</h2>
+    <div class="acts">
+      ${ret ? `<button data-a="restore"><span class="ic">↺</span>Вернуть в активные</button>`
+            : `<button class="ok" data-a="return"><span class="ic">✓</span>Вернул полностью</button>
+               <button data-a="partial"><span class="ic">½</span>Вернул часть</button>`}
+      <button data-a="repeat"><span class="ic">⟳</span>Повторить такую же запись</button>
+      <button data-a="edit"><span class="ic">✎</span>Изменить</button>
+      <button data-a="person"><span class="ic">☰</span>Все записи и история</button>
+      <button class="del" data-a="delete"><span class="ic">✕</span>Удалить</button>
+    </div>
+    <div class="hint-swipe">Можно и свайпом: вправо — «Вернул», влево — удалить</div>`, sh => {
+      sh.querySelector('.acts').onclick = e => {
+        const b = e.target.closest('[data-a]'); if(!b) return;
+        const a = b.dataset.a;
+        if(a==='return'){ closeSheet(); markReturned(d, wrap); }
+        if(a==='restore'){ closeSheet(); restore(d, wrap); }
+        if(a==='partial') openPartial(d);
+        if(a==='repeat'){ closeSheet(); repeatDebt(d); }
+        if(a==='edit') openForm({debt:d});
+        if(a==='person') openPerson(d.name);
+        if(a==='delete') confirmDialog('Удалить этот долг?', `${d.name}, ${money(d.amount)}`, 'Удалить', () => removeDebt(d, wrap));
+      };
+    });
+}
+function repeatDebt(d){
+  const now = new Date().toISOString();
+  change('повтор записи', () => {
+    state.debts.push({id:uid(), name:d.name, amount:d.amount, direction:d.direction, comment:d.comment, createdAt:now, status:'active', returnedAt:null, payments:[], dueDate:null, events:[{type:'create', amount:d.amount, at:now}]});
+  }, `Записано ещё раз: ${d.name}, ${money(d.amount)}`);
+  if(tab==='returned') setTab('active'); else render();
+}
 
 function animateOut(card, done){
   if(!card || reducedMotion()){ done(); return; }
@@ -869,7 +962,7 @@ function closeDebt(d, at){
   d.status='returned'; d.returnedAt=at; d.events.push({type:'close', at});
 }
 function markReturned(d, card){
-  const rect = card.getBoundingClientRect();
+  const rect = card ? card.getBoundingClientRect() : {left:innerWidth/2-50, width:100, top:innerHeight/3};
   change('отметка «Возвращён»', () => {
     const now = new Date().toISOString();
     const rem = remaining(d);
@@ -931,7 +1024,8 @@ function openForm(opts){
       <div class="field"><label for="fName">Имя или магазин</label>
         <input class="input" id="fName" list="namesList" value="${esc(pre.name||'')}" placeholder="Например, Амир" autocapitalize="words"></div>
       <div class="field"><label for="fAmount">Сумма, ${esc(state.settings.currency)}</label>
-        <input class="input" id="fAmount" type="text" inputmode="decimal" value="${pre.amount ? esc(String(pre.amount).replace('.',',')) : ''}" placeholder="0"></div>
+        <input class="input" id="fAmount" type="text" inputmode="decimal" value="${pre.amount ? esc(String(pre.amount).replace('.',',')) : ''}" placeholder="0">
+        <div class="quick">${[500,1000,2000,5000].map(v=>`<button type="button" data-q="${v}">${nf.format(v)}</button>`).join('')}</div></div>
       <div class="field"><label>Кто кому</label>
         <div class="seg"><button type="button" data-dir="owed" class="owed">Мне должны</button><button type="button" data-dir="owe" class="owe">Я должен</button></div></div>
       <div class="field"><label for="fDue">Вернуть до (необязательно)</label>
@@ -946,6 +1040,7 @@ function openForm(opts){
       segBtns.forEach(b => b.onclick = () => { dir = b.dataset.dir; paint(); });
       paint();
       sh.querySelector('#fCancel').onclick = closeSheet;
+      sh.querySelectorAll('.quick [data-q]').forEach(b => b.onclick = () => { sh.querySelector('#fAmount').value = b.dataset.q; });
       sh.querySelector('#debtForm').onsubmit = e => {
         e.preventDefault();
         const nameRaw = sh.querySelector('#fName').value.trim();
@@ -1118,7 +1213,6 @@ document.getElementById('menuBtn').onclick = e => {
   };
 };
 document.addEventListener('click', e => { if(menuRoot.innerHTML && !e.target.closest('.menu')) closeMenu(); });
-document.getElementById('undoBtn').onclick = undo;
 
 function openSettings(){
   const curs = ['₽','$','€','₸','₴','сом','сум','£','₺','AED'];
@@ -1134,6 +1228,10 @@ function openSettings(){
         <button class="sw ${s.notify && notifState==='granted'?'on':''}" id="sNotify" aria-label="Уведомления о сроках" ${notifState==='unsupported'?'disabled':''}></button></div>
       <p class="small" style="margin-top:8px">Напоминание всегда показывается вверху, когда открываешь приложение. Системное уведомление приходит при открытии приложения, а если оно установлено на телефон, Chrome может проверять сроки и в фоне примерно раз в день (это решает сам телефон).</p>
     </div>
+    <div class="setting-group"><h3>Вид</h3>
+      <div class="toggle-row"><div><b>Крупный режим</b><div class="sub">Большие цифры и кнопки</div></div>
+        <button class="sw ${s.big?'on':''}" id="sBig" aria-label="Крупный режим"></button></div>
+    </div>
     <div class="setting-group"><h3>Валюта</h3>
       <select class="input" id="sCur">${curs.map(c=>`<option ${c===s.currency?'selected':''}>${c}</option>`).join('')}</select></div>
     <div class="setting-group"><h3>Приложение</h3>
@@ -1147,6 +1245,7 @@ function openSettings(){
     <button class="btn ghost block" id="sClose">Готово</button>
     <p class="small" style="text-align:center;margin-top:12px">Записей: ${state.debts.length}. Данные хранятся только на этом телефоне.</p>`,
     sh => {
+      sh.querySelector('#sBig').onclick = () => { state.settings.big = !state.settings.big; save(); applyBig(); openSettings(); };
       sh.querySelector('#sCur').onchange = e => { change('смена валюты', () => { state.settings.currency = e.target.value; }, 'Валюта изменена'); render(); };
       sh.querySelector('#sExport').onclick = exportData;
       sh.querySelector('#sImport').onclick = () => document.getElementById('importFile').click();
@@ -1181,6 +1280,7 @@ function exportData(){
   a.download = `moi-dolgi-${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  state.settings.lastBackup = new Date().toISOString(); save(); renderBanners();
   toast('Файл сохранён');
 }
 document.getElementById('importFile').addEventListener('change', e => {
@@ -1313,6 +1413,15 @@ function dueList(){
   return state.debts.filter(d => d.status==='active' && d.dueDate && daysUntil(d.dueDate) <= 1)
     .sort((a,b)=> a.dueDate.localeCompare(b.dueDate));
 }
+function backupDue(){
+  if(state.debts.length < 3) return false;
+  const week = 7*86400000, now = Date.now();
+  const last = state.settings.lastBackup ? new Date(state.settings.lastBackup).getTime() : 0;
+  const snooze = state.settings.backupSnoozed ? new Date(state.settings.backupSnoozed).getTime() : 0;
+  const first = Math.min(...state.debts.map(d => new Date(d.createdAt).getTime()));
+  return now - Math.max(last, snooze, first) > week;
+}
+function applyBig(){ document.documentElement.classList.toggle('big', !!state.settings.big); }
 function renderBanners(){
   const box = document.getElementById('banners');
   let html = '';
@@ -1330,6 +1439,9 @@ function renderBanners(){
     }).join('<br>');
     html += `<div class="banner due ${late?'overdue':''}"><span class="grow"><b>${late ? 'Есть просроченные долги' : 'Скоро срок возврата'}</b>${lines}${due.length>3?`<br>и ещё ${due.length-3}`:''}</span><button class="x" id="bDueX" aria-label="Скрыть">✕</button></div>`;
   }
+  if(backupDue()){
+    html += `<div class="banner update glass"><span class="grow"><b>Сохрани копию записей</b>Раз в неделю полезно сохранить файл, чтобы ничего не потерять</span><button class="btn primary" style="min-height:40px" id="bBackup">Сохранить</button><button class="x" id="bBackupX" aria-label="Позже">✕</button></div>`;
+  }
   if(!isStandalone() && !state.settings.installDismissed){
     html += `<div class="banner install"><span class="grow"><b>Установи «Мои долги» на телефон</b>Будет открываться как обычное приложение</span><button class="btn" id="bInstall">Установить</button><button class="x" id="bInstallX" aria-label="Скрыть" style="color:#fff">✕</button></div>`;
   }
@@ -1337,6 +1449,8 @@ function renderBanners(){
   const u = box.querySelector('#bUpdate'); if(u) u.onclick = applyUpdate;
   const dx = box.querySelector('#bDueX'); if(dx) dx.onclick = () => { dueDismissedFor = sig; renderBanners(); };
   const bi = box.querySelector('#bInstall'); if(bi) bi.onclick = doInstall;
+  const bb = box.querySelector('#bBackup'); if(bb) bb.onclick = () => exportData();
+  const bbx = box.querySelector('#bBackupX'); if(bbx) bbx.onclick = () => { state.settings.backupSnoozed = new Date().toISOString(); save(); renderBanners(); };
   const bx = box.querySelector('#bInstallX'); if(bx) bx.onclick = () => { state.settings.installDismissed = true; save(); renderBanners(); };
 }
 async function checkDueNotifications(force){
@@ -1398,12 +1512,98 @@ const micNotice = document.getElementById('micNotice');
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const DEFAULT_HINT = micHint.textContent;
 let rec = null, listening = false, finalText = '', gotError = false;
-
+const voiceProgress = document.getElementById('voiceProgress'), voiceBar = document.getElementById('voiceBar');
+/* Встроенное распознавание речи: без Google и без интернета после первой загрузки.
+   Включается само, если распознавание Google в этом браузере не работает. */
+const LOCAL_MODEL = 'vosk/model-ru.tar.gz', LOCAL_LIB = 'vosk/vosk.js';
+let useLocal = false, localModel = null, localLoading = null, localSession = null;
+try{ useLocal = localStorage.getItem('moi-dolgi-voice') === 'local'; }catch(e){}
+function rememberLocal(){ useLocal = true; try{ localStorage.setItem('moi-dolgi-voice','local'); }catch(e){} }
+async function localAvailable(){
+  try{ const r = await fetch(LOCAL_MODEL, {method:'HEAD', cache:'no-store'}); return r.ok; }catch(e){ return false; }
+}
+function loadScript(src){ return new Promise((res, rej) => { if(window.Vosk) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function prefetchWithProgress(url){
+  const cache = ('caches' in window) ? await caches.open('moi-dolgi-voice') : null;
+  if(cache && await cache.match(url)) return;
+  const res = await fetch(url); if(!res.ok || !res.body) throw new Error('model');
+  const total = +res.headers.get('content-length') || 0;
+  const reader = res.body.getReader(); const chunks = []; let got = 0;
+  voiceProgress.classList.remove('hidden');
+  for(;;){
+    const {done, value} = await reader.read(); if(done) break;
+    chunks.push(value); got += value.length;
+    micHint.textContent = total ? `Загружаю голосовой модуль: ${Math.round(got/total*100)}%` : `Загружаю голосовой модуль: ${(got/1048576).toFixed(0)} МБ`;
+    if(total) voiceBar.style.width = (got/total*100) + '%';
+  }
+  if(cache) await cache.put(url, new Response(new Blob(chunks), {headers:{'content-type':'application/gzip'}}));
+}
+function ensureLocal(){
+  if(localModel) return Promise.resolve(localModel);
+  if(localLoading) return localLoading;
+  localLoading = (async () => {
+    micHint.textContent = 'Загружаю голосовой модуль…';
+    const abs = new URL(LOCAL_MODEL, location.href).href;
+    await prefetchWithProgress(abs);
+    await loadScript(LOCAL_LIB);
+    micHint.textContent = 'Готовлю распознавание…';
+    voiceBar.style.width = '100%';
+    localModel = await window.Vosk.createModel(abs);
+    voiceProgress.classList.add('hidden'); micHint.textContent = DEFAULT_HINT;
+    return localModel;
+  })().catch(e => { localLoading = null; voiceProgress.classList.add('hidden'); throw e; });
+  return localLoading;
+}
+async function startLocal(){
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, channelCount:1}}); }
+  catch(e){ setListening(false); showMicHelp(); return; }
+  let model;
+  try{ model = await ensureLocal(); }
+  catch(e){ stream.getTracks().forEach(t=>t.stop()); setListening(false); micHint.textContent = DEFAULT_HINT; showNotice('Не удалось загрузить голосовой модуль. Проверь интернет и попробуй ещё раз, или добавь долг вручную.'); return; }
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const recog = new model.KaldiRecognizer(ctx.sampleRate);
+  let fin = '', partial = '', lastChange = Date.now(), started = Date.now(), stopped = false;
+  recog.on('result', m => { const t = m.result && m.result.text; if(t){ fin = (fin + ' ' + t).trim(); partial = ''; lastChange = Date.now(); liveText.textContent = fin; } });
+  recog.on('partialresult', m => { const t = (m.result && m.result.partial) || ''; if(t !== partial){ partial = t; lastChange = Date.now(); liveText.textContent = (fin + ' ' + partial).trim(); } });
+  const src = ctx.createMediaStreamSource(stream);
+  const proc = ctx.createScriptProcessor(4096, 1, 1);
+  proc.onaudioprocess = e => { if(!stopped){ try{ recog.acceptWaveform(e.inputBuffer); }catch(err){} } };
+  src.connect(proc); proc.connect(ctx.destination);
+  setListening(true);
+  const timer = setInterval(() => {
+    const said = (fin + partial).trim().length > 0;
+    if((said && Date.now() - lastChange > 1600) || Date.now() - started > 12000 || (!said && Date.now() - started > 7000)) stop();
+  }, 250);
+  function stop(){
+    if(stopped) return; stopped = true; clearInterval(timer);
+    try{ recog.retrieveFinalResult(); }catch(e){}
+    setTimeout(() => {
+      try{ proc.disconnect(); src.disconnect(); }catch(e){}
+      stream.getTracks().forEach(t => t.stop());
+      try{ ctx.close(); }catch(e){}
+      try{ recog.remove(); }catch(e){}
+      localSession = null;
+      setListening(false);
+      const text = (fin + ' ' + partial).trim();
+      setTimeout(()=>{ liveText.textContent=''; }, 400);
+      if(text) handlePhrase(text); else micHint.textContent = 'Не расслышал, нажми и скажи ещё раз';
+    }, 500);
+  }
+  localSession = {stop};
+}
+async function switchToLocal(){
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return false;
+  if(!(await localAvailable())) return false;
+  rememberLocal();
+  startLocal();
+  return true;
+}
 function showMicHelp(){
   micNotice.innerHTML = '<b>Микрофон не разрешён.</b> Проверь по порядку:<br>'
-    + '1. Открой приложение в Google Chrome, а не внутри другого приложения.<br>'
-    + '2. В Chrome нажми ⋮ → Настройки → Настройки сайтов → Микрофон и разреши его для этого сайта.<br>'
-    + '3. В настройках телефона: Приложения → Chrome → Разрешения → Микрофон → Разрешить. То же для приложения Google.<br>'
+    + '1. Когда телефон спросит «Разрешить микрофон?», нажми «Разрешить».<br>'
+    + '2. Если не спрашивает: в Chrome нажми ⋮ → Настройки → Настройки сайтов → Микрофон и разреши его для этого сайта.<br>'
+    + '3. В настройках телефона: Приложения → Chrome → Разрешения → Микрофон → Разрешить.<br>'
     + '<button class="btn ghost" style="margin-top:10px;min-height:44px;margin-right:8px" id="micRetry">Попробовать снова</button>'
     + '<button class="btn ghost" style="margin-top:10px;min-height:44px" id="noticeManual">Ввести вручную</button>';
   micNotice.classList.remove('hidden');
@@ -1422,11 +1622,16 @@ function setListening(on){
   micHint.classList.toggle('live', on);
   micHint.textContent = on ? 'Слушаю…' : DEFAULT_HINT;
 }
-micBtn.addEventListener('click', () => {
-  if(!SR){ showNotice('Этот браузер не умеет распознавать речь. Открой приложение в Google Chrome или добавь долг вручную.'); return; }
+micBtn.addEventListener('click', async () => {
   if(!window.isSecureContext){ showNotice('Микрофон работает только по защищённой ссылке (https).'); return; }
-  if(listening){ try{ rec.stop(); }catch(e){} return; }
+  if(localSession){ localSession.stop(); return; }
+  if(listening && rec){ try{ rec.stop(); }catch(e){} return; }
+  if(localLoading && !localModel) return;
   micNotice.classList.add('hidden');
+  if(useLocal || !SR){
+    if(await switchToLocal()) return;
+    if(!SR){ showNotice('Голосовой ввод в этом браузере недоступен. Открой ссылку в Google Chrome или добавь долг вручную.'); return; }
+  }
   rec = new SR();
   rec.lang = 'ru-RU'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
   finalText = ''; gotError = false; liveText.textContent = '';
@@ -1437,8 +1642,12 @@ micBtn.addEventListener('click', () => {
     finalText = (fin || finalText);
     liveText.textContent = (fin + ' ' + interim).trim();
   };
-  rec.onerror = e => {
+  rec.onerror = async e => {
     gotError = true; setListening(false); liveText.textContent = '';
+    // распознавание Google здесь не работает: переходим на встроенное
+    if(['not-allowed','service-not-allowed','network','language-not-supported'].includes(e.error)){
+      if(await switchToLocal()) return;
+    }
     if(e.error==='not-allowed' || e.error==='service-not-allowed') showMicHelp();
     else if(e.error==='no-speech') micHint.textContent = 'Не расслышал, нажми и скажи ещё раз';
     else if(e.error==='network') showNotice('Для распознавания речи нужен интернет. Без него можно добавить долг вручную.');
@@ -1447,26 +1656,19 @@ micBtn.addEventListener('click', () => {
   };
   rec.onend = () => {
     setListening(false);
+    if(gotError) return;
     const text = (finalText || liveText.textContent || '').trim();
     if(text) handlePhrase(text);
-    else if(!gotError) micHint.textContent = 'Не расслышал, нажми и скажи ещё раз';
+    else micHint.textContent = 'Не расслышал, нажми и скажи ещё раз';
     setTimeout(()=>{ liveText.textContent=''; }, 400);
   };
-  try{ rec.start(); }catch(e){ showNotice('Не удалось включить микрофон. Попробуй ещё раз.'); }
+  try{ rec.start(); }catch(e){ if(!(await switchToLocal())) showNotice('Не удалось включить микрофон. Попробуй ещё раз.'); }
 });
 function handlePhrase(text){
   const p = parsePhrase(text);
   if(p.kind === 'return') openReturn(p, text);
   else openForm({heard:text, prefill:p});
 }
-document.getElementById('phraseForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const inp = document.getElementById('phraseInput');
-  const t = inp.value.trim(); if(!t) return;
-  inp.value=''; inp.blur();
-  handlePhrase(t);
-});
-
 /* ========================= 3D и эффекты ========================= */
 const balance = document.getElementById('balance');
 function tilt(el, x, y){
@@ -1518,6 +1720,10 @@ function setTab(t){
   render();
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+document.getElementById('filterBtn').onclick = () => {
+  const p = document.getElementById('fpanel'); const open = p.classList.toggle('hidden') === false;
+  const fb = document.getElementById('filterBtn'); fb.classList.toggle('on', open); fb.setAttribute('aria-expanded', String(open));
+};
 document.querySelectorAll('#dateChips button').forEach(b => b.onclick = () => {
   range = b.dataset.range;
   document.querySelectorAll('#dateChips button').forEach(x=>x.classList.toggle('active', x===b));
@@ -1574,7 +1780,8 @@ if('serviceWorker' in navigator && window.isSecureContext){
 
 function afterUnlock(){ render(); checkDueNotifications(); }
 
-window.__test = {parsePhrase, parseDue, fixDebt}; // для автотестов
+applyBig();
+window.__test = {parsePhrase, parseDue, fixDebt, handlePhrase}; // для автотестов
 save();          // сразу сохраняет записи в новом виде (старые поля не трогаются)
 render();
 updateUndoBtn();
