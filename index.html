@@ -1399,6 +1399,17 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const DEFAULT_HINT = micHint.textContent;
 let rec = null, listening = false, finalText = '', gotError = false;
 
+function showMicHelp(){
+  micNotice.innerHTML = '<b>Микрофон не разрешён.</b> Проверь по порядку:<br>'
+    + '1. Открой приложение в Google Chrome, а не внутри другого приложения.<br>'
+    + '2. В Chrome нажми ⋮ → Настройки → Настройки сайтов → Микрофон и разреши его для этого сайта.<br>'
+    + '3. В настройках телефона: Приложения → Chrome → Разрешения → Микрофон → Разрешить. То же для приложения Google.<br>'
+    + '<button class="btn ghost" style="margin-top:10px;min-height:44px;margin-right:8px" id="micRetry">Попробовать снова</button>'
+    + '<button class="btn ghost" style="margin-top:10px;min-height:44px" id="noticeManual">Ввести вручную</button>';
+  micNotice.classList.remove('hidden');
+  document.getElementById('noticeManual').onclick = () => openForm();
+  document.getElementById('micRetry').onclick = () => { micNotice.classList.add('hidden'); micBtn.click(); };
+}
 function showNotice(msg){
   micNotice.innerHTML = esc(msg) + '<br><button class="btn ghost" style="margin-top:10px;min-height:44px" id="noticeManual">Ввести вручную</button>';
   micNotice.classList.remove('hidden');
@@ -1428,7 +1439,7 @@ micBtn.addEventListener('click', () => {
   };
   rec.onerror = e => {
     gotError = true; setListening(false); liveText.textContent = '';
-    if(e.error==='not-allowed' || e.error==='service-not-allowed') showNotice('Доступ к микрофону запрещён. Разреши микрофон для этого сайта в настройках Chrome (значок замка рядом с адресом) или добавь долг вручную.');
+    if(e.error==='not-allowed' || e.error==='service-not-allowed') showMicHelp();
     else if(e.error==='no-speech') micHint.textContent = 'Не расслышал, нажми и скажи ещё раз';
     else if(e.error==='network') showNotice('Для распознавания речи нужен интернет. Без него можно добавить долг вручную.');
     else if(e.error==='audio-capture') showNotice('Не нашёл микрофон на устройстве.');
