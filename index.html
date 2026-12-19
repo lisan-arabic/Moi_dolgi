@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мои долги</title>
+<meta name="description" content="Учёт долгов голосом и вручную: кто кому должен, сроки, напоминания, история.">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d14" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Мои долги">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#eef0fb; --bg2:#e4e7fb; --surface:rgba(255,255,255,.78); --solid:#ffffff; --surface-2:#eef0f8;
+  --text:#14162a; --muted:#646a84; --border:rgba(20,22,42,.08);
+  --accent:#5b4ff0; --accent-2:#8b5cf6; --accent-3:#22d3ee; --accent-text:#ffffff;
+  --green:#0f9f5a; --green-bg:#e3f6ec; --red:#e0344a; --red-bg:#fde8eb; --amber:#b86e00; --amber-bg:#fff1d9;
+  --shadow:0 10px 30px rgba(40,40,110,.12); --shadow-lg:0 24px 60px rgba(40,40,110,.22);
+  --radius:22px; --blur:saturate(180%) blur(18px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c0d14; --bg2:#141629; --surface:rgba(28,30,48,.72); --solid:#1a1c2c; --surface-2:#242740;
+    --text:#eef0ff; --muted:#9ba1c2; --border:rgba(255,255,255,.08);
+    --accent:#8b83ff; --accent-2:#b18cff; --accent-3:#38e1ff; --accent-text:#0c0d14;
+    --green:#3ddc8a; --green-bg:#12301f; --red:#ff6b7d; --red-bg:#3a161d; --amber:#ffc164; --amber-bg:#3a2a10;
+    --shadow:0 10px 30px rgba(0,0,0,.45); --shadow-lg:0 24px 60px rgba(0,0,0,.6);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--text);font-size:16px;line-height:1.4;overflow-x:hidden;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom));min-height:100vh;
+}
+/* мягкий живой фон */
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bgfx i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;will-change:transform}
+.bgfx i:nth-child(1){width:60vmax;height:60vmax;left:-20vmax;top:-25vmax;background:radial-gradient(circle,var(--accent-2),transparent 65%);animation:drift1 22s ease-in-out infinite alternate}
+.bgfx i:nth-child(2){width:50vmax;height:50vmax;right:-20vmax;top:20vh;background:radial-gradient(circle,var(--accent-3),transparent 65%);opacity:.35;animation:drift2 26s ease-in-out infinite alternate}
+.bgfx i:nth-child(3){width:55vmax;height:55vmax;left:10vw;bottom:-30vmax;background:radial-gradient(circle,var(--accent),transparent 65%);opacity:.35;animation:drift1 30s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(8vmax,6vmax) scale(1.1)}}
+@keyframes drift2{to{transform:translate(-6vmax,-8vmax) scale(.95)}}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px}
+.glass{background:var(--surface);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--border);box-shadow:var(--shadow)}
+header{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+.topbar{display:flex;align-items:center;gap:12px;border-radius:20px;padding:8px 8px 8px 12px}
+.brand{display:flex;align-items:center;gap:10px;flex:1}
+h1{font-size:21px;margin:0;font-weight:800;letter-spacing:-.02em}
+/* 3D монета */
+.coin-scene{width:40px;height:40px;perspective:300px;flex:none}
+.coin{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:spin 6s linear infinite}
+.coin span{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;color:#5a3d00;
+  background:radial-gradient(circle at 35% 30%,#fff6c4,#ffd34d 45%,#e0a100 80%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 -4px 6px rgba(120,70,0,.35);backface-visibility:hidden}
+.coin span.back{transform:rotateY(180deg)}
+.coin i{position:absolute;inset:0;border-radius:50%;background:#c48a00;transform:translateZ(-2px)}
+@keyframes spin{to{transform:rotateY(360deg)}}
+.icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--surface-2);position:relative}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn:disabled{opacity:.35}
+.menu{position:absolute;right:16px;top:calc(64px + env(safe-area-inset-top));z-index:30;border-radius:18px;padding:6px;min-width:240px;background:var(--solid);box-shadow:var(--shadow-lg);border:1px solid var(--border);animation:pop .18s ease}
+.menu button{display:flex;width:100%;text-align:left;padding:13px 14px;border-radius:12px;font-weight:600;gap:10px;align-items:center}
+.menu button:active{background:var(--surface-2)}
+.menu button:disabled{opacity:.4}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+/* баннеры */
+.banner{display:flex;align-items:center;gap:10px;border-radius:18px;padding:10px 12px;margin-top:10px;font-size:14px;animation:slideDown .35s cubic-bezier(.2,.9,.3,1.2)}
+.banner b{display:block;font-size:15px}
+.banner .grow{flex:1}
+.banner.install{background:linear-gradient(120deg,var(--accent),var(--accent-2));color:#fff}
+.banner.install .btn{background:#fff;color:#3a2fd0;min-height:40px;padding:0 14px;box-shadow:none}
+.banner.due{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(184,110,0,.2)}
+.banner.due.overdue{background:var(--red-bg);color:var(--red);border-color:rgba(224,52,74,.2)}
+.banner.update{background:var(--solid);border:1px solid var(--border)}
+.banner .x{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;opacity:.8}
+@keyframes slideDown{from{transform:translateY(-10px);opacity:0}}
+/* главный баланс: 3D-карта */
+.hero{perspective:900px;margin-top:12px}
+.balance{
+  position:relative;border-radius:26px;padding:20px 20px 18px;color:#fff;overflow:hidden;transform-style:preserve-3d;
+  background:linear-gradient(135deg,#5b4ff0 0%,#8b5cf6 55%,#22b8e6 100%);box-shadow:0 22px 50px rgba(91,79,240,.38);
+  transition:transform .25s ease;
+}
+.balance::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.22),transparent 30%);animation:sheen 8s linear infinite}
+.balance::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12)}
+@keyframes sheen{to{transform:rotate(360deg)}}
+.balance>*{position:relative;transform:translateZ(30px)}
+.headline{font-size:17px;font-weight:700;line-height:1.35}
+.headline .n{font-size:24px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.headline .sep{opacity:.6;margin:0 4px}
+.diffline{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;opacity:.95}
+.diffline .chip{background:rgba(255,255,255,.2);padding:5px 12px;border-radius:999px;font-weight:800;font-variant-numeric:tabular-nums}
+.periodline{margin-top:8px;font-size:13px;opacity:.9}
+/* микрофон-орб */
+.mic-zone{display:flex;flex-direction:column;align-items:center;margin:26px 0 8px}
+.orb-wrap{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.orb{
+  width:116px;height:116px;border-radius:50%;position:relative;color:#fff;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 28%,#c9c4ff 0%,#7c6cff 30%,#4b3be6 62%,#2a1fa8 100%);
+  box-shadow:0 18px 40px rgba(75,59,230,.45),inset 0 -10px 24px rgba(20,10,90,.45),inset 0 8px 16px rgba(255,255,255,.35);
+  animation:float 4s ease-in-out infinite;transition:transform .15s ease
+}
+.orb::after{content:"";position:absolute;left:22%;top:12%;width:34%;height:22%;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(4px)}
+.orb:active{transform:scale(.94)}
+.orb svg{width:46px;height:46px;position:relative;z-index:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+@keyframes float{50%{transform:translateY(-6px)}}
+.orb.listening{background:radial-gradient(circle at 32% 28%,#ffd0d6 0%,#ff5f7a 32%,#e0234a 64%,#8f0f2c 100%);box-shadow:0 18px 44px rgba(224,35,74,.5),inset 0 -10px 24px rgba(90,0,20,.45),inset 0 8px 16px rgba(255,255,255,.35);animation:none}
+.ring{position:absolute;inset:8px;border-radius:50%;border:3px solid rgba(255,95,122,.55);opacity:0;pointer-events:none}
+.orb-wrap.listening .ring{animation:pulse 1.5s ease-out infinite}
+.orb-wrap.listening .ring:nth-child(2){animation-delay:.5s}
+.orb-wrap.listening .ring:nth-child(3){animation-delay:1s}
+@keyframes pulse{from{transform:scale(1);opacity:1}to{transform:scale(1.7);opacity:0}}
+.mic-hint{margin-top:12px;color:var(--muted);font-size:14px;text-align:center;min-height:20px;max-width:360px}
+.mic-hint.live{color:var(--text);font-weight:700}
+.live-text{margin-top:4px;font-size:17px;text-align:center;min-height:24px;max-width:360px;font-weight:600}
+.notice{background:var(--red-bg);color:var(--red);border-radius:16px;padding:12px 14px;font-size:14px;margin-top:12px;max-width:420px}
+/* кнопки и поля */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 18px;border-radius:16px;font-weight:800;font-size:16px;background:var(--solid);box-shadow:var(--shadow);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 10px 24px rgba(91,79,240,.35)}
+.btn.danger{background:var(--red);color:#fff;box-shadow:none}
+.btn.ghost{background:var(--surface-2);box-shadow:none}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45}
+.phrase{display:flex;gap:8px;margin-top:10px}
+.input{width:100%;min-height:52px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--border);background:var(--solid);outline:none;font-size:16px}
+.input:focus{border-color:var(--accent)}
+textarea.input{min-height:80px;resize:vertical}
+.phrase .input{flex:1}
+.phrase .btn{min-width:56px;padding:0 14px}
+.search{margin-top:16px;position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.search .input{padding-left:42px}
+.seg-tabs{display:flex;background:var(--surface-2);border-radius:16px;padding:4px;margin-top:12px;gap:2px}
+.seg-tabs button{flex:1;min-height:44px;border-radius:12px;font-weight:800;font-size:14px;color:var(--muted);transition:background .2s,color .2s}
+.seg-tabs button.active{background:var(--solid);color:var(--text);box-shadow:var(--shadow)}
+.chips{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;background:var(--surface-2);font-weight:700;font-size:14px;color:var(--muted);border:1.5px solid transparent}
+.chips button.active{background:var(--solid);color:var(--accent);border-color:var(--accent)}
+.period{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.period label{font-size:12px;color:var(--muted);font-weight:700;display:block;margin-bottom:4px}
+.viewtoggle{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+.viewtoggle .count{font-size:13px;color:var(--muted)}
+.switch2{display:flex;background:var(--surface-2);border-radius:12px;padding:3px}
+.switch2 button{min-height:38px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:800;color:var(--muted)}
+.switch2 button.active{background:var(--solid);color:var(--text);box-shadow:var(--shadow)}
+/* список */
+.list{margin-top:12px;display:flex;flex-direction:column;gap:12px;perspective:1000px}
+.empty{text-align:center;color:var(--muted);padding:36px 10px}
+.card{
+  border-radius:var(--radius);padding:16px;position:relative;overflow:hidden;
+  background:var(--solid);box-shadow:var(--shadow);border:1px solid var(--border);
+  animation:cardIn .5s cubic-bezier(.2,.9,.3,1.1) both;transition:transform .2s ease,box-shadow .2s ease;transform-style:preserve-3d
+}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(var(--green),#2dd4bf)}
+.card.owe::before{background:linear-gradient(var(--red),#fb923c)}
+.card:active{transform:rotateX(4deg) scale(.985)}
+.card.returned{opacity:.7}
+.card.removing{animation:cardOut .32s ease forwards}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) rotateX(-18deg) scale(.97)}to{opacity:1;transform:none}}
+@keyframes cardOut{to{opacity:0;transform:translateX(60px) rotateY(-25deg);max-height:0;padding-top:0;padding-bottom:0;margin-top:-12px}}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.name{font-size:18px;font-weight:800;text-align:left}
+.name:active{opacity:.7}
+.amount{font-size:20px;font-weight:900;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.owed .amount{color:var(--green)} .owe .amount{color:var(--red)}
+.amount small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+.badge.owed{background:var(--green-bg);color:var(--green)}
+.badge.owe{background:var(--red-bg);color:var(--red)}
+.badge.done{background:var(--surface-2);color:var(--muted)}
+.badge.late{background:var(--red);color:#fff}
+.badge.soon{background:var(--amber-bg);color:var(--amber)}
+.badge.due{background:var(--surface-2);color:var(--muted)}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.comment{font-size:14px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+.card-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.card-actions button{min-height:44px;border-radius:12px;background:var(--surface-2);font-size:13px;font-weight:800;padding:0 4px}
+.card-actions .ok{background:var(--green-bg);color:var(--green)}
+.card-actions .del{color:var(--red)}
+.card-actions button:disabled{opacity:.35}
+.prow{display:flex;align-items:center;gap:12px;border-radius:var(--radius);padding:14px 16px;background:var(--solid);box-shadow:var(--shadow);border:1px solid var(--border);text-align:left;width:100%;animation:cardIn .45s cubic-bezier(.2,.9,.3,1.1) both}
+.prow:active{transform:scale(.985)}
+.avatar{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;color:#fff;flex:none;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.prow .grow{flex:1}
+.prow .pname{font-weight:800;font-size:17px}
+.prow .psub{font-size:13px;color:var(--muted)}
+.prow .pamt{font-weight:900;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* окна */
+.overlay{position:fixed;inset:0;background:rgba(8,8,20,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:600px;max-height:92vh;overflow:auto;background:var(--solid);border-radius:28px 28px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));animation:up .42s cubic-bezier(.2,1.2,.3,1);transform-origin:bottom center}
+@media (min-width:640px){.overlay{align-items:center}.sheet{border-radius:28px}}
+@keyframes up{from{transform:translateY(60px) rotateX(10deg);opacity:.3}}
+.grip{width:44px;height:5px;border-radius:3px;background:var(--border);margin:4px auto 12px;background:var(--surface-2)}
+.sheet h2{font-size:22px;margin:0 0 12px;letter-spacing:-.01em}
+.sheet p{margin:0 0 10px}
+.heard{background:var(--surface-2);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--muted);margin-bottom:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:52px;border-radius:16px;border:2px solid var(--border);font-weight:800}
+.seg button.on.owed{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.seg button.on.owe{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.error{color:var(--red);font-size:14px;margin-top:6px}
+.person-total{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.person-total b{font-size:22px}
+.person-total .meta{color:rgba(255,255,255,.85)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none}
+.timeline{position:relative;margin:6px 0 4px;padding-left:22px}
+.timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--surface-2)}
+.tl{position:relative;padding:6px 0 10px}
+.tl::before{content:"";position:absolute;left:-20px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--solid)}
+.tl.pay::before{background:var(--green)} .tl.close::before{background:#14b8a6} .tl.create.owe::before{background:var(--red)} .tl.edit::before,.tl.restore::before{background:var(--muted)}
+.tl .t{font-weight:700;font-size:15px}
+.tl .d{font-size:12px;color:var(--muted)}
+.section-title{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
+.setting-group{margin-bottom:18px}
+.setting-group h3{font-size:13px;color:var(--muted);margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.stack{display:flex;flex-direction:column;gap:10px}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface-2);border-radius:16px;padding:12px 14px}
+.toggle-row .sub{font-size:13px;color:var(--muted)}
+.sw{width:54px;height:32px;border-radius:999px;background:var(--border);position:relative;flex:none;transition:background .2s;background:#c7cadb}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.sw.on{background:var(--accent)}
+.sw.on::after{transform:translateX(22px)}
+.small{font-size:13px;color:var(--muted)}
+/* снэкбар и тост */
+.snack{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);z-index:60;display:flex;align-items:center;gap:14px;
+  background:#15172a;color:#fff;padding:10px 10px 10px 18px;border-radius:18px;font-weight:700;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.2,1.2,.3,1);max-width:calc(100% - 24px);box-shadow:var(--shadow-lg)}
+.snack.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.snack .msg{flex:1}
+.snack button{color:#b4aeff;font-weight:900;min-height:40px;padding:0 12px;border-radius:12px}
+@media (prefers-color-scheme: dark){.snack{background:#eef0ff;color:#14162a}.snack button{color:#4b3be6}}
+/* замок */
+.lock{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);padding:24px}
+.lock h2{margin:0;font-size:22px}
+.dots{display:flex;gap:16px;height:20px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent);transition:background .15s,transform .15s}
+.dots i.on{background:var(--accent);transform:scale(1.1)}
+.dots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.keypad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+.keypad button{width:76px;height:76px;border-radius:50%;background:var(--solid);box-shadow:var(--shadow);font-size:28px;font-weight:700}
+.keypad button:active{transform:scale(.92);background:var(--surface-2)}
+.keypad .blank{visibility:hidden}
+/* взрыв конфетти */
+.burst{position:fixed;pointer-events:none;z-index:70}
+.burst i{position:absolute;width:9px;height:9px;border-radius:2px;animation:fly .9s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.hidden{display:none!important}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .bgfx{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header>
+  <div class="wrap">
+    <div class="topbar glass">
+      <div class="brand">
+        <div class="coin-scene" aria-hidden="true"><div class="coin"><i></i><span>₽</span><span class="back">₽</span></div></div>
+        <h1>Мои долги</h1>
+      </div>
+      <button class="icon-btn" id="undoBtn" aria-label="Отменить последнее действие" title="Отменить последнее действие" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
+      </button>
+      <button class="icon-btn" id="menuBtn" aria-label="Меню" aria-haspopup="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      </button>
+    </div>
+    <div id="banners"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="balance" id="balance">
+      <div class="headline">Тебе должны <span class="n" id="sumOwed">0 ₽</span><span class="sep">·</span><br class="br">Ты должен <span class="n" id="sumOwe">0 ₽</span></div>
+      <div class="diffline"><span>Разница</span><span class="chip" id="sumDiff">0 ₽</span></div>
+      <div class="periodline hidden" id="periodLine"></div>
+    </div>
+  </section>
+
+  <section class="mic-zone">
+    <div class="orb-wrap" id="orbWrap">
+      <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+      <button class="orb" id="micBtn" aria-label="Голосовой ввод">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+      </button>
+    </div>
+    <div class="mic-hint" id="micHint">Нажми и скажи: «долг Амиру 3000 до пятницы» или «Амир вернул 1000»</div>
+    <div class="live-text" id="liveText"></div>
+    <div class="notice hidden" id="micNotice"></div>
+  </section>
+
+  <button class="btn primary block" id="addManualBtn">+ Добавить вручную</button>
+  <form class="phrase" id="phraseForm" autocomplete="off">
+    <input class="input" id="phraseInput" placeholder="Или напиши: «Ахмед взял 500»" enterkeyhint="go" aria-label="Фраза о долге">
+    <button class="btn ghost" type="submit" aria-label="Разобрать фразу">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+  </form>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="input" id="searchInput" placeholder="Поиск по имени" type="search" autocomplete="off" aria-label="Поиск по имени">
+  </div>
+
+  <div class="seg-tabs" role="tablist" id="tabs">
+    <button class="active" data-tab="active">Активные</button>
+    <button data-tab="returned">Возвращённые</button>
+    <button data-tab="all">Все</button>
+  </div>
+
+  <div class="chips" id="dateChips">
+    <button class="active" data-range="all">Всё время</button>
+    <button data-range="week">Неделя</button>
+    <button data-range="month">Месяц</button>
+    <button data-range="period">Период</button>
+  </div>
+  <div class="period hidden" id="periodBox">
+    <div><label for="pFrom">С</label><input class="input" type="date" id="pFrom"></div>
+    <div><label for="pTo">По</label><input class="input" type="date" id="pTo"></div>
+  </div>
+
+  <div class="viewtoggle">
+    <span class="count" id="countLine"></span>
+    <div class="switch2" id="viewSwitch">
+      <button class="active" data-view="list">Списком</button>
+      <button data-view="people">По людям</button>
+    </div>
+  </div>
+
+  <section class="list" id="list"></section>
+</main>
+
+<datalist id="namesList"></datalist>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden">
+<div class="snack" id="snack" role="status"><span class="msg" id="snackMsg"></span><button id="snackUndo">Отменить</button></div>
+<div id="menuRoot"></div>
+<div id="sheetRoot"></div>
+<div id="lockRoot"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ========================= Даты ========================= */
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const pad = n => String(n).padStart(2,'0');
+function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function parseYmd(s){ if(!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function fmtDate(iso){
+  const d = new Date(iso); if(isNaN(d)) return '';
+  return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function fmtDay(s){ const d = parseYmd(s); if(!d) return ''; const now = new Date(); return d.getDate() + ' ' + MONTHS[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : ''); }
+function daysUntil(s, today){ const d = parseYmd(s); if(!d) return null; return Math.round((d - startOfDay(today||new Date())) / 86400000); }
+
+/* ========================= Хранилище ========================= */
+const KEY = 'moi-dolgi-v1';           // тот же ключ, что и в первой версии: старые записи не теряются
+let state = load();
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function defaultSettings(){ return {currency:'₽', pinHash:null, pinSalt:null, notify:false, notified:{}, installDismissed:false}; }
+function load(){
+  try{
+    let raw = localStorage.getItem(KEY);
+    let found = parseStored(raw);
+    if(!found){
+      // запасной путь: если первая версия на телефоне хранила записи под другим ключом, забираем их оттуда (сам ключ не удаляем)
+      for(let i=0;i<localStorage.length;i++){
+        const k = localStorage.key(i);
+        if(!k || k === KEY) continue;
+        const f = parseStored(localStorage.getItem(k));
+        if(f && f.debts.length){ found = f; break; }
+      }
+    }
+    if(found) return found;
+  }catch(e){}
+  return {debts:[], settings:defaultSettings()};
+}
+function parseStored(raw){
+  if(!raw) return null;
+  let s; try{ s = JSON.parse(raw); }catch(e){ return null; }
+  let arr = null, settings = {};
+  if(Array.isArray(s)) arr = s;
+  else if(s && typeof s === 'object'){
+    arr = Array.isArray(s.debts) ? s.debts : Array.isArray(s.items) ? s.items : Array.isArray(s.records) ? s.records : null;
+    settings = s.settings || {};
+    if(!settings.currency && typeof s.currency === 'string') settings.currency = s.currency;
+  }
+  if(!arr) return null;
+  const debts = arr.map(fixDebt).filter(Boolean);
+  if(arr.length && !debts.length) return null;
+  return {debts, settings: Object.assign(defaultSettings(), settings)};
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ toast('Не удалось сохранить данные'); }
+  mirrorToIdb();
+}
+/* Понимает и другие названия полей, если первая версия называла их иначе */
+function normalizeLegacy(d){
+  const o = Object.assign({}, d);
+  if(o.name == null) o.name = o.person ?? o.who ?? o.title;
+  if(o.amount == null) o.amount = o.sum ?? o.value;
+  if(o.createdAt == null) o.createdAt = o.created ?? o.date ?? o.created_at ?? o.timestamp;
+  if(typeof o.createdAt === 'number') o.createdAt = new Date(o.createdAt).toISOString();
+  if(o.returnedAt == null) o.returnedAt = o.returnedDate ?? o.returned_at ?? o.closedAt ?? null;
+  if(typeof o.returnedAt === 'number') o.returnedAt = new Date(o.returnedAt).toISOString();
+  if(o.status == null || typeof o.status === 'boolean'){
+    const r = o.status === true || o.returned === true || o.isReturned === true || o.done === true;
+    o.status = r ? 'returned' : 'active';
+  }
+  if(o.status === 'closed' || o.status === 'paid' || o.status === 'done' || o.status === 'возвращён') o.status = 'returned';
+  const dir = String(o.direction ?? o.type ?? o.dir ?? '').toLowerCase();
+  if(o.direction !== 'owe' && o.direction !== 'owed'){
+    if(/owed|tome|to_me|to-me|incoming|in$|lent|they|мне/.test(dir)) o.direction = 'owed';
+    else if(/owe|i_owe|iowe|i-owe|outgoing|out$|borrow|я долж/.test(dir)) o.direction = 'owe';
+  }
+  if(!Array.isArray(o.payments)){
+    const p = o.repayments || o.returns || o.partials || o.partialReturns;
+    if(Array.isArray(p)) o.payments = p.map(x => ({amount: Number(x.amount ?? x.sum ?? x.value), at: x.at ?? x.date ?? x.createdAt}));
+  }
+  if(Array.isArray(o.payments)) o.payments = o.payments.map(x => ({amount:Number(x.amount ?? x.sum), at: typeof x.at === 'number' ? new Date(x.at).toISOString() : (x.at ?? x.date)}));
+  return o;
+}
+/* Приводит запись любой версии к текущему виду. Старые поля остаются как были. */
+function fixDebt(d){
+  if(!d || typeof d !== 'object') return null;
+  d = normalizeLegacy(d);
+  const amount = Number(d.amount);
+  if(!d.name || !isFinite(amount) || amount <= 0) return null;
+  const nowIso = new Date().toISOString();
+  const out = Object.assign({}, d, {
+    id: String(d.id || uid()),
+    name: String(d.name).trim(),
+    amount: amount,
+    direction: d.direction === 'owe' ? 'owe' : 'owed',
+    comment: d.comment ? String(d.comment) : '',
+    createdAt: d.createdAt || nowIso,
+    status: d.status === 'returned' ? 'returned' : 'active',
+    returnedAt: d.returnedAt || null,
+    payments: Array.isArray(d.payments) ? d.payments.filter(p=>p && Number(p.amount)>0).map(p=>({amount:Number(p.amount), at:p.at||nowIso})) : [],
+    dueDate: (typeof d.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.dueDate)) ? d.dueDate : null
+  });
+  if(!Array.isArray(d.events) || !d.events.length){
+    // история для старых записей собирается из того, что уже было сохранено
+    const ev = [{type:'create', amount:out.amount, at:out.createdAt}];
+    out.payments.forEach(p => ev.push({type:'pay', amount:p.amount, at:p.at}));
+    if(out.status==='returned' && out.returnedAt) ev.push({type:'close', at:out.returnedAt});
+    out.events = ev;
+  } else {
+    out.events = d.events.filter(e => e && e.type && e.at).map(e => ({type:String(e.type), amount: e.amount!=null ? Number(e.amount) : undefined, at:e.at}));
+  }
+  return out;
+}
+
+/* Копия данных в IndexedDB: её читает сервис-воркер для напоминаний в фоне */
+function mirrorToIdb(){
+  try{
+    if(!('indexedDB' in window)) return;
+    const req = indexedDB.open('moi-dolgi', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onsuccess = () => {
+      const db = req.result;
+      try{
+        const tx = db.transaction('kv','readwrite');
+        tx.objectStore('kv').put({
+          debts: state.debts.filter(d=>d.status==='active' && d.dueDate).map(d=>({id:d.id, name:d.name, direction:d.direction, rem:remaining(d), dueDate:d.dueDate})),
+          currency: state.settings.currency, notify: !!state.settings.notify
+        }, 'snapshot');
+        tx.oncomplete = () => db.close();
+      }catch(e){ db.close(); }
+    };
+  }catch(e){}
+}
+
+/* ========================= Отмена ========================= */
+const undoStack = [];
+function snapshot(){ return JSON.stringify(state); }
+function pushUndo(label){
+  undoStack.push({label, data: snapshot()});
+  if(undoStack.length > 10) undoStack.shift();
+  updateUndoBtn();
+}
+function undo(){
+  const step = undoStack.pop(); if(!step) return;
+  try{ const s = JSON.parse(step.data); state = {debts: s.debts.map(fixDebt).filter(Boolean), settings: Object.assign(defaultSettings(), s.settings||{})}; }catch(e){ return; }
+  save(); hideSnack(); closeSheet(); render();
+  toast('Отменено: ' + step.label);
+  updateUndoBtn();
+}
+function updateUndoBtn(){ document.getElementById('undoBtn').disabled = !undoStack.length; }
+/* Любое изменение данных проходит через change(): так у каждого шага есть отмена */
+function change(label, fn, snackText){
+  pushUndo(label);
+  fn();
+  save();
+  showSnack(snackText || label);
+}
+
+/* ========================= Форматирование ========================= */
+const nf = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:2});
+function money(n){
+  const c = state.settings.currency || '₽';
+  const s = nf.format(Math.round(n*100)/100);
+  return (c === '$' || c === '€' || c === '£') ? c + s : s + ' ' + c;
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function paid(d){ return d.payments.reduce((a,p)=>a+p.amount,0); }
+function remaining(d){ return Math.max(0, Math.round((d.amount - paid(d))*100)/100); }
+
+/* ========================= Разбор фраз ========================= */
+const NUM_WORDS = {
+  'ноль':0,'один':1,'одна':1,'одну':1,'одной':1,'два':2,'две':2,'три':3,'четыре':4,'пять':5,'шесть':6,'семь':7,'восемь':8,'девять':9,
+  'десять':10,'одиннадцать':11,'двенадцать':12,'тринадцать':13,'четырнадцать':14,'пятнадцать':15,'шестнадцать':16,'семнадцать':17,
+  'восемнадцать':18,'девятнадцать':19,'двадцать':20,'тридцать':30,'сорок':40,'пятьдесят':50,'шестьдесят':60,'семьдесят':70,
+  'восемьдесят':80,'девяносто':90,'сто':100,'двести':200,'триста':300,'четыреста':400,'пятьсот':500,'шестьсот':600,'семьсот':700,
+  'восемьсот':800,'девятьсот':900,'полтинник':50,'сотка':100,'сотню':100,'сотня':100
+};
+const HALF_WORDS = new Set(['полторы','полтора','полтары']);
+function multiplierOf(t){
+  if(/^(тысяч[аиуе]?|тысяч|тыс|тыщ[аиу]?|тыщ|косар[ьяей]+|косарь)$/.test(t)) return 1000;
+  if(/^(к|k|т)$/.test(t)) return 1000;
+  if(/^(миллион[аов]*|млн|лям[аов]*|лям)$/.test(t)) return 1000000;
+  return 0;
+}
+const STANDALONE_MULT = /^(тысяч[аиуе]?|тысяч|тыщ[аиу]?|косар[ьяей]+|косарь|миллион[аов]*|лям)$/;
+const STOP = new Set(['долг','долга','долги','долгу','должен','должна','должны','задолжал','задолжала','мне','меня','я','мой','моя','мои',
+  'взял','взяла','взяли','занял','заняла','заняли','одолжил','одолжила','одолжили','дал','дала','дали','отдал','отдала','отдали','в','во','у','с','со','к','на','за',
+  'и','а','но','рублей','рубля','рубль','руб','р','долларов','доллара','доллар','евро','сомов','тенге','это','ещё','еще','запиши','записать',
+  'запишите','добавь','добавить','деньги','денег','сумма','сумму','надо','нужно','вернуть','отдать','ему','ей','им','тот','та','он','она',
+  'кредит','взаймы','займ','заём','до','от','для','уже','просто','всего','плюс','ровно','примерно','около',
+  'вернул','вернула','вернули','погасил','погасила','погасили','рассчитался','рассчиталась','расплатился','расплатилась',
+  'всё','все','весь','полностью','целиком','сполна','часть','обратно','назад','из','мой','свой','свои']);
+const RETURN_RE = /(^|\s)(вернул|вернула|вернули|отдал|отдала|отдали|погасил|погасила|погасили|рассчитался|рассчиталась|расплатился|расплатилась)(\s|$)/;
+const FULL_RE = /(^|\s)(всё|все|весь|полностью|целиком|сполна)(\s|$)/;
+
+function tokenize(text){
+  let t = ' ' + String(text).replace(/ё/g,'е').replace(/Ё/g,'Е') + ' ';
+  t = t.replace(/(\d)[\s\u00a0\u202f](?=\d{3}(\D|$))/g, '$1');
+  t = t.replace(/(\d)\.(?=\d{3}(\D|$))/g, '$1');
+  t = t.replace(/(\d),(\d)/g, '$1.$2');
+  t = t.replace(/(\d)\s*(к|k|т|тыс|тысяч\S*)(?=[\s.,!?]|$)/gi, '$1 $2');
+  t = t.replace(/(\d)\s*(₽|р\.?|руб\.?)/gi, '$1 руб');
+  t = t.replace(/[,!?;:«»"()]/g, ' ');
+  return t.split(/\s+/).filter(Boolean).map(w => ({orig: w.replace(/\.$/,''), low: w.replace(/\.$/,'').toLowerCase()}));
+}
+function parseAmount(tokens){
+  for(let i=0;i<tokens.length;i++){
+    const first = tokens[i].low;
+    const isNum = /^\d+(\.\d+)?$/.test(first) || (first in NUM_WORDS) || HALF_WORDS.has(first) || STANDALONE_MULT.test(first);
+    if(!isNum) continue;
+    let total=0, current=0, started=false, j=i, used=[];
+    for(; j<tokens.length; j++){
+      const t = tokens[j].low;
+      if(/^\d+(\.\d+)?$/.test(t)){ if(started && current > 0) break; current += parseFloat(t); started=true; used.push(j); continue; }
+      if(t in NUM_WORDS){ current += NUM_WORDS[t]; started=true; used.push(j); continue; }
+      if(HALF_WORDS.has(t)){ current += 1.5; started=true; used.push(j); continue; }
+      const m = multiplierOf(t);
+      if(m && (started || STANDALONE_MULT.test(t))){ total += (current || 1) * m; current=0; started=true; used.push(j); continue; }
+      if(started && /^(руб|рублей|рубля|рубль|р)$/.test(t)){ used.push(j); break; }
+      break;
+    }
+    const value = Math.round((total + current)*100)/100;
+    if(value > 0) return {value, used};
+  }
+  return {value:0, used:[]};
+}
+function detectDirection(low){
+  const s = ' ' + low + ' ';
+  const has = re => re.test(s);
+  if(has(/\sу меня\s/)) return 'owed';
+  if(has(/\sя\s+(должен|должна|задолжал|задолжала)\s/) || has(/\s(должен|должна)\s+я\s/)) return 'owe';
+  if(has(/\s(должен|должна|должны)\s+мне\s/) || has(/\sмне\s+(должен|должна|должны)\s/)) return 'owed';
+  if(has(/\sмне\s+(дал|дала|дали|одолжил|одолжила|одолжили|занял|заняла)\s/)) return 'owe';
+  if(has(/\sя\s+(взял|взяла|занял|заняла|одолжил у|одолжила у)\s/) || has(/\s(взял|взяла|занял|заняла)\s+у\s/)) return 'owe';
+  if(has(/\s(я\s+)?(дал|дала|одолжил|одолжила|занял|заняла)\s/)) return 'owed';
+  if(has(/\s(взял|взяла|взяли|должен|должна|должны|задолжал|задолжала)\s/)) return 'owed';
+  if(has(/\sдолг\s/)) return 'owe';
+  return 'owe';
+}
+function stem(s){ return s.toLowerCase().replace(/ё/g,'е').replace(/(ой|ей|ом|ем|ым|им|у|ю|а|я|е|и|ы|о)$/,''); }
+function nameKey(n){ return String(n).toLowerCase().replace(/ё/g,'е').trim(); }
+function existingNames(){
+  const seen = new Map();
+  state.debts.forEach(d => { const k=nameKey(d.name); if(!seen.has(k)) seen.set(k,d.name); });
+  return [...seen.values()];
+}
+function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function normalizeName(word, prevWord){
+  const raw = word.replace(/[^A-Za-zА-Яа-яЁё\-]/g,'');
+  if(!raw) return '';
+  const low = raw.toLowerCase();
+  const names = existingNames();
+  for(const n of names){ if(n.toLowerCase() === low) return n; }
+  const st = stem(low);
+  if(st.length >= 2){ for(const n of names){ if(stem(n) === st) return n; } }
+  let r = low;
+  const consonant = /[бвгджзйклмнпрстфхцчшщ]$/;
+  if(/(у|ю)$/.test(r) && consonant.test(r.slice(0,-1)) && r.length > 3) r = r.slice(0,-1);
+  else if(/ой$/.test(r) && r.length > 4) r = r.slice(0,-2) + 'а';
+  else if(/е$/.test(r) && consonant.test(r.slice(0,-1)) && r.length > 3) r = r.slice(0,-1) + 'а';
+  else if(prevWord === 'у' && /а$/.test(r) && consonant.test(r.slice(0,-1))) r = r.slice(0,-1);
+  else if(prevWord === 'у' && /ы$/.test(r)) r = r.slice(0,-1) + 'а';
+  return cap(r);
+}
+/* Срок: «до пятницы», «к завтра», «до 25 декабря», «до 25.12», «через неделю», «через 3 дня» */
+const WEEKDAYS = {'понедельник':1,'вторник':2,'сред':3,'четверг':4,'пятниц':5,'суббот':6,'воскресень':0};
+const SMALL_NUM = {'один':1,'одну':1,'два':2,'две':2,'три':3,'четыре':4,'пять':5,'шесть':6,'семь':7,'десять':10};
+function parseDue(text, today){
+  today = startOfDay(today || new Date());
+  const src = String(text);
+  const low = src.toLowerCase().replace(/ё/g,'е');
+  const tries = [
+    [/(^|\s)(?:до|к|ко)\s+(завтра|послезавтра)(?=[\s.,!?]|$)/, m => addDays(today, m[2]==='завтра' ? 1 : 2)],
+    [/(^|\s)(?:до|к|ко)\s+(понедельник[ау]?|вторник[ау]?|сред[еыу]|четверг[ау]?|пятниц[еыу]|суббот[еыу]|воскресень[яю])(?=[\s.,!?]|$)/, m => {
+      const w = m[2]; let wd = null;
+      for(const k in WEEKDAYS){ if(w.startsWith(k)){ wd = WEEKDAYS[k]; break; } }
+      let diff = (wd - today.getDay() + 7) % 7; if(diff === 0) diff = 7;
+      return addDays(today, diff);
+    }],
+    [/(^|\s)(?:до|к|ко)\s+(\d{1,2})\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)(?:\s+(\d{4}))?(?:\s+года)?(?=[\s.,!?]|$)/, m => {
+      const day = +m[2], mon = MONTHS.indexOf(m[3]);
+      let y = m[4] ? +m[4] : today.getFullYear();
+      let d = new Date(y, mon, day);
+      if(!m[4] && d < today) d = new Date(y+1, mon, day);
+      return d;
+    }],
+    [/(^|\s)(?:до|к|ко)\s+(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?(?=[\s,!?]|\.?\s|\.?$)/, m => {
+      const day = +m[2], mon = +m[3]-1; if(mon<0 || mon>11 || day<1 || day>31) return null;
+      let y = m[4] ? (+m[4] < 100 ? 2000 + +m[4] : +m[4]) : today.getFullYear();
+      let d = new Date(y, mon, day);
+      if(!m[4] && d < today) d = new Date(y+1, mon, day);
+      return d;
+    }],
+    [/(^|\s)через\s+(?:(\d+|один|одну|два|две|три|четыре|пять|шесть|семь|десять)\s+)?(день|дня|дней|неделю|недели|недель|месяц|месяца|месяцев)(?=[\s.,!?]|$)/, m => {
+      const n = m[2] ? (/^\d+$/.test(m[2]) ? +m[2] : SMALL_NUM[m[2]]) : 1;
+      const u = m[3];
+      if(/^д/.test(u)) return addDays(today, n);
+      if(/^нед/.test(u)) return addDays(today, 7*n);
+      const d = new Date(today); d.setMonth(d.getMonth()+n); return d;
+    }]
+  ];
+  for(const [re, fn] of tries){
+    const m = low.match(re);
+    if(m){
+      const d = fn(m);
+      if(d && !isNaN(d)){
+        const start = m.index + m[1].length, end = m.index + m[0].length;
+        return {due: ymd(d), rest: (src.slice(0,start) + ' ' + src.slice(end)).replace(/\s+/g,' ').trim()};
+      }
+    }
+  }
+  return {due:null, rest:src};
+}
+function pickName(tokens, usedIdx){
+  const used = new Set(usedIdx||[]);
+  const candidates = [];
+  tokens.forEach((t,i) => {
+    if(used.has(i)) return;
+    if(STOP.has(t.low)) return;
+    if(t.low in NUM_WORDS || HALF_WORDS.has(t.low) || multiplierOf(t.low)) return;
+    if(!/^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё\-]*$/.test(t.orig)) return;
+    candidates.push({i, t});
+  });
+  const pick = candidates.find(c => /^[A-ZА-ЯЁ]/.test(c.t.orig) && c.i !== 0) || candidates.find(c => /^[A-ZА-ЯЁ]/.test(c.t.orig)) || candidates[0];
+  if(!pick) return {name:'', idx:-1};
+  return {name: normalizeName(pick.t.orig, pick.i>0 ? tokens[pick.i-1].low : ''), idx: pick.i};
+}
+function parsePhrase(text, today){
+  const dueInfo = parseDue(text, today);
+  const tokens = tokenize(dueInfo.rest);
+  const low = tokens.map(t=>t.low).join(' ');
+  const amt = parseAmount(tokens);
+  // возврат: «Амир вернул 1000», «я отдал Ахмеду долг»
+  if(RETURN_RE.test(' ' + low + ' ') && !/(^|\s)в\s+долг(\s|$)/.test(low)){
+    const p = pickName(tokens, amt.used);
+    const verbIdx = tokens.findIndex(t => RETURN_RE.test(' ' + t.low + ' '));
+    let direction;
+    if(/(^|\s)я(\s|$)/.test(low)) direction = 'owe';
+    else if(p.idx >= 0 && verbIdx >= 0 && p.idx > verbIdx) direction = 'owe';   // «вернул Ахмеду» — вернул я
+    else direction = 'owed';                                                      // «Амир вернул» — вернули мне
+    const full = FULL_RE.test(' ' + low + ' ') || !amt.value;
+    return {kind:'return', name:p.name, amount: amt.value, full, direction};
+  }
+  const p = pickName(tokens, amt.used);
+  return {kind:'debt', name:p.name, amount: amt.value, direction: detectDirection(low), dueDate: dueInfo.due};
+}
+
+/* ========================= Состояние экрана ========================= */
+let tab = 'active', query = '', range = 'all', view = 'list';
+const listEl = document.getElementById('list');
+
+function inRange(d){
+  if(range === 'all') return true;
+  const t = new Date(d.createdAt);
+  const today = startOfDay(new Date());
+  if(range === 'week') return t >= addDays(today, -6);
+  if(range === 'month') return t >= addDays(today, -29);
+  const f = parseYmd(document.getElementById('pFrom').value), to = parseYmd(document.getElementById('pTo').value);
+  if(f && t < f) return false;
+  if(to && t >= addDays(to, 1)) return false;
+  return true;
+}
+function visibleDebts(){
+  let items = state.debts.slice();
+  if(tab==='active') items = items.filter(d=>d.status==='active');
+  if(tab==='returned') items = items.filter(d=>d.status==='returned');
+  items = items.filter(inRange);
+  const q = nameKey(query);
+  if(q) items = items.filter(d=>nameKey(d.name).includes(q));
+  return items.sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+}
+function totals(list){
+  const act = list.filter(d=>d.status==='active');
+  return {
+    owed: act.filter(d=>d.direction==='owed').reduce((a,d)=>a+remaining(d),0),
+    owe: act.filter(d=>d.direction==='owe').reduce((a,d)=>a+remaining(d),0)
+  };
+}
+
+/* плавный счёт чисел */
+const shown = {};
+function animateNumber(id, target, fmt){
+  const el = document.getElementById(id);
+  const from = shown[id] != null ? shown[id] : target;
+  shown[id] = target;
+  if(from === target || reducedMotion()){ el.textContent = fmt(target); return; }
+  const t0 = performance.now(), dur = 650;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1-k, 3);
+    el.textContent = fmt(from + (target - from) * e);
+    if(k < 1 && shown[id] === target) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function reducedMotion(){ return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+function render(){
+  const all = totals(state.debts);
+  animateNumber('sumOwed', all.owed, money);
+  animateNumber('sumOwe', all.owe, money);
+  const diff = all.owed - all.owe;
+  animateNumber('sumDiff', diff, v => (v>0.004?'+':v<-0.004?'−':'') + money(Math.abs(v)));
+
+  document.getElementById('namesList').innerHTML = existingNames().map(n=>`<option value="${esc(n)}">`).join('');
+
+  const items = visibleDebts();
+  const periodLine = document.getElementById('periodLine');
+  if(range !== 'all'){
+    const t = totals(items.filter(d=>d.status==='active'));
+    const lbl = range==='week' ? 'За неделю' : range==='month' ? 'За месяц' : 'За период';
+    periodLine.textContent = `${lbl}: тебе должны ${money(t.owed)}, ты должен ${money(t.owe)}`;
+    periodLine.classList.remove('hidden');
+  } else periodLine.classList.add('hidden');
+
+  renderBanners();
+
+  if(view === 'people'){ renderPeople(items); return; }
+  document.getElementById('countLine').textContent = items.length ? `Записей: ${items.length}` : '';
+  if(!items.length){ listEl.innerHTML = emptyHtml(); return; }
+  listEl.innerHTML = items.map((d,i)=>cardHtml(d,i)).join('');
+}
+function emptyHtml(){
+  const msg = query.trim() ? 'Никого не нашёл по этому имени' :
+    range !== 'all' ? 'За этот период записей нет' :
+    tab==='returned' ? 'Возвращённых долгов пока нет' :
+    tab==='active' ? 'Активных долгов нет. Нажми на микрофон или добавь вручную.' : 'Записей пока нет';
+  return `<div class="empty">${msg}</div>`;
+}
+function dueBadge(d){
+  if(!d.dueDate || d.status !== 'active') return '';
+  const n = daysUntil(d.dueDate);
+  if(n < 0) return `<span class="badge late">Просрочен с ${fmtDay(d.dueDate)}</span>`;
+  if(n === 0) return `<span class="badge soon">Срок сегодня</span>`;
+  if(n === 1) return `<span class="badge soon">Срок завтра</span>`;
+  return `<span class="badge due">До ${fmtDay(d.dueDate)}</span>`;
+}
+function cardHtml(d, i){
+  const rem = remaining(d), p = paid(d);
+  const dirLbl = d.direction==='owed' ? 'Мне должны' : 'Я должен';
+  const ret = d.status==='returned';
+  return `<article class="card ${d.direction} ${ret?'returned':''}" data-id="${esc(d.id)}" style="animation-delay:${Math.min(i,8)*40}ms">
+    <div class="card-top">
+      <div>
+        <button class="name" data-act="person">${esc(d.name)}</button>
+        <div class="badges"><span class="badge ${d.direction}">${dirLbl}</span>${ret?'<span class="badge done">Возвращён</span>':''}${dueBadge(d)}</div>
+      </div>
+      <div class="amount">${money(ret ? d.amount : rem)}${(!ret && p>0) ? `<small>из ${money(d.amount)}</small>` : ''}</div>
+    </div>
+    ${d.comment ? `<div class="comment">${esc(d.comment)}</div>` : ''}
+    <div class="meta">Записано: ${fmtDate(d.createdAt)}${ret && d.returnedAt ? `<br>Возвращён: ${fmtDate(d.returnedAt)}` : ''}</div>
+    <div class="card-actions">
+      ${ret ? `<button data-act="restore">В активные</button>` : `<button class="ok" data-act="return">Возвращён</button>`}
+      <button data-act="partial" ${ret?'disabled':''}>Частично</button>
+      <button data-act="edit">Изменить</button>
+      <button class="del" data-act="delete">Удалить</button>
+    </div>
+  </article>`;
+}
+/* «По людям»: одна строка на человека или магазин */
+function renderPeople(items){
+  const groups = new Map();
+  items.forEach(d => {
+    const k = nameKey(d.name);
+    if(!groups.has(k)) groups.set(k, {name:d.name, owed:0, owe:0, count:0, last:d.createdAt});
+    const g = groups.get(k);
+    g.count++;
+    if(d.status==='active'){ if(d.direction==='owed') g.owed += remaining(d); else g.owe += remaining(d); }
+    if(new Date(d.createdAt) > new Date(g.last)) g.last = d.createdAt;
+  });
+  const arr = [...groups.values()].sort((a,b) => Math.abs(b.owed-b.owe) - Math.abs(a.owed-a.owe) || new Date(b.last)-new Date(a.last));
+  document.getElementById('countLine').textContent = arr.length ? `Людей и мест: ${arr.length}` : '';
+  if(!arr.length){ listEl.innerHTML = emptyHtml(); return; }
+  listEl.innerHTML = arr.map((g,i) => {
+    const net = g.owed - g.owe;
+    const col = net>0 ? 'var(--green)' : net<0 ? 'var(--red)' : 'var(--muted)';
+    const sub = net>0 ? 'должен тебе' : net<0 ? 'ты должен' : 'всё закрыто';
+    return `<button class="prow" data-person="${esc(g.name)}" style="animation-delay:${Math.min(i,8)*40}ms">
+      <span class="avatar">${esc(g.name.charAt(0).toUpperCase())}</span>
+      <span class="grow"><span class="pname">${esc(g.name)}</span><br><span class="psub">${sub} · записей: ${g.count}</span></span>
+      <span class="pamt" style="color:${col}">${money(Math.abs(net))}</span>
+    </button>`;
+  }).join('');
+}
+
+listEl.addEventListener('click', e => {
+  const pr = e.target.closest('[data-person]');
+  if(pr){ openPerson(pr.dataset.person); return; }
+  const btn = e.target.closest('[data-act]'); if(!btn || btn.disabled) return;
+  const card = btn.closest('.card'); const d = state.debts.find(x=>x.id===card.dataset.id); if(!d) return;
+  const act = btn.dataset.act;
+  if(act==='person') return openPerson(d.name);
+  if(act==='return') return markReturned(d, card);
+  if(act==='restore') return restore(d, card);
+  if(act==='partial') return openPartial(d);
+  if(act==='edit') return openForm({debt:d});
+  if(act==='delete') return confirmDialog('Удалить этот долг?', `${d.name}, ${money(d.amount)}`, 'Удалить', () => removeDebt(d, card));
+});
+
+function animateOut(card, done){
+  if(!card || reducedMotion()){ done(); return; }
+  card.style.maxHeight = card.offsetHeight + 'px';
+  card.classList.add('removing');
+  setTimeout(done, 300);
+}
+function closeDebt(d, at){
+  d.status='returned'; d.returnedAt=at; d.events.push({type:'close', at});
+}
+function markReturned(d, card){
+  const rect = card.getBoundingClientRect();
+  change('отметка «Возвращён»', () => {
+    const now = new Date().toISOString();
+    const rem = remaining(d);
+    if(rem > 0){ d.payments.push({amount:rem, at:now}); d.events.push({type:'pay', amount:rem, at:now}); }
+    closeDebt(d, now);
+  }, 'Долг закрыт');
+  burst(rect.left + rect.width/2, rect.top + 30);
+  if(tab==='active') animateOut(card, render); else render();
+}
+function restore(d, card){
+  change('возврат в активные', () => {
+    d.status='active'; d.returnedAt=null;
+    if(remaining(d) <= 0) d.payments = [];
+    d.events.push({type:'restore', at:new Date().toISOString()});
+  }, 'Долг снова активный');
+  if(tab==='returned') animateOut(card, render); else render();
+}
+function removeDebt(d, card){
+  change('удаление долга', () => { state.debts = state.debts.filter(x=>x.id!==d.id); }, 'Долг удалён');
+  const c = card && document.body.contains(card) ? card : listEl.querySelector(`[data-id="${CSS.escape(d.id)}"]`);
+  animateOut(c, render);
+}
+
+/* ========================= Окна ========================= */
+const sheetRoot = document.getElementById('sheetRoot');
+function openSheet(html, onMount){
+  closeSheet();
+  const ov = document.createElement('div');
+  ov.className='overlay';
+  ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grip"></div>${html}</div>`;
+  ov.addEventListener('click', e => { if(e.target===ov) closeSheet(); });
+  sheetRoot.appendChild(ov);
+  if(onMount) onMount(ov.querySelector('.sheet'));
+  return ov;
+}
+function closeSheet(){ sheetRoot.innerHTML=''; }
+document.addEventListener('keydown', e => { if(e.key==='Escape'){ closeSheet(); closeMenu(); } });
+
+function confirmDialog(title, text, okLabel, onOk, danger){
+  openSheet(`<h2>${esc(title)}</h2>${text?`<p style="color:var(--muted)">${esc(text)}</p>`:''}
+    <div class="sheet-actions"><button class="btn ghost" data-x="no">Отмена</button><button class="btn ${danger===false?'primary':'danger'}" data-x="yes">${esc(okLabel)}</button></div>`,
+    sh => {
+      sh.querySelector('[data-x=no]').onclick = closeSheet;
+      sh.querySelector('[data-x=yes]').onclick = () => { closeSheet(); onOk(); };
+    });
+}
+
+/* Форма добавления / изменения / проверки распознанного */
+function openForm(opts){
+  opts = opts || {};
+  const d = opts.debt;
+  const pre = d ? d : (opts.prefill || {});
+  let dir = pre.direction || 'owe';
+  const title = d ? 'Изменить долг' : opts.heard!=null ? 'Проверь запись' : 'Новый долг';
+  openSheet(`
+    <h2>${title}</h2>
+    ${opts.heard!=null ? `<div class="heard">Распознано: «${esc(opts.heard)}»</div>` : ''}
+    <form id="debtForm" autocomplete="off" novalidate>
+      <div class="field"><label for="fName">Имя или магазин</label>
+        <input class="input" id="fName" list="namesList" value="${esc(pre.name||'')}" placeholder="Например, Амир" autocapitalize="words"></div>
+      <div class="field"><label for="fAmount">Сумма, ${esc(state.settings.currency)}</label>
+        <input class="input" id="fAmount" type="text" inputmode="decimal" value="${pre.amount ? esc(String(pre.amount).replace('.',',')) : ''}" placeholder="0"></div>
+      <div class="field"><label>Кто кому</label>
+        <div class="seg"><button type="button" data-dir="owed" class="owed">Мне должны</button><button type="button" data-dir="owe" class="owe">Я должен</button></div></div>
+      <div class="field"><label for="fDue">Вернуть до (необязательно)</label>
+        <input class="input" id="fDue" type="date" value="${esc(pre.dueDate||'')}"></div>
+      <div class="field"><label for="fComment">Комментарий</label>
+        <textarea class="input" id="fComment" placeholder="Необязательно">${esc(pre.comment||'')}</textarea></div>
+      <div class="error" id="fErr"></div>
+      <div class="sheet-actions"><button type="button" class="btn ghost" id="fCancel">Отмена</button><button type="submit" class="btn primary">Сохранить</button></div>
+    </form>`, sh => {
+      const segBtns = sh.querySelectorAll('.seg button');
+      const paint = () => segBtns.forEach(b => b.classList.toggle('on', b.dataset.dir===dir));
+      segBtns.forEach(b => b.onclick = () => { dir = b.dataset.dir; paint(); });
+      paint();
+      sh.querySelector('#fCancel').onclick = closeSheet;
+      sh.querySelector('#debtForm').onsubmit = e => {
+        e.preventDefault();
+        const nameRaw = sh.querySelector('#fName').value.trim();
+        const amtRaw = sh.querySelector('#fAmount').value;
+        const err = sh.querySelector('#fErr');
+        let amount = parseFloat(amtRaw.replace(/[\s\u00a0]/g,'').replace(',','.'));
+        if(!isFinite(amount) || amount<=0){ amount = parseAmount(tokenize(amtRaw)).value; }
+        if(!nameRaw){ err.textContent = 'Впиши имя'; return; }
+        if(!amount || amount<=0){ err.textContent = 'Впиши сумму больше нуля'; return; }
+        const name = matchExisting(cap(nameRaw));
+        const comment = sh.querySelector('#fComment').value.trim();
+        const due = sh.querySelector('#fDue').value || null;
+        amount = Math.round(amount*100)/100;
+        if(d){
+          change('изменение долга', () => {
+            d.name=name; d.amount=amount; d.direction=dir; d.comment=comment; d.dueDate=due;
+            const now = new Date().toISOString();
+            d.events.push({type:'edit', at:now});
+            if(d.status==='active' && remaining(d)<=0) closeDebt(d, now);
+          }, 'Изменения сохранены');
+          closeSheet(); render();
+        } else {
+          const now = new Date().toISOString();
+          change('новая запись', () => {
+            state.debts.push({id:uid(), name, amount, direction:dir, comment, createdAt:now, status:'active', returnedAt:null, payments:[], dueDate:due, events:[{type:'create', amount, at:now}]});
+          }, 'Долг записан');
+          closeSheet();
+          if(tab==='returned') setTab('active'); else render();
+        }
+      };
+      if(!d && !pre.name) setTimeout(()=>sh.querySelector('#fName').focus(), 300);
+    });
+}
+function matchExisting(name){
+  const low = nameKey(name);
+  for(const n of existingNames()) if(nameKey(n)===low) return n;
+  return name;
+}
+
+function openPartial(d){
+  const rem = remaining(d);
+  openSheet(`<h2>Частичный возврат</h2>
+    <p style="color:var(--muted)">${esc(d.name)}: осталось ${money(rem)} из ${money(d.amount)}</p>
+    <form id="pForm" novalidate>
+      <div class="field"><label for="pAmount">Сколько вернули, ${esc(state.settings.currency)}</label>
+        <input class="input" id="pAmount" inputmode="decimal" placeholder="0"></div>
+      <div class="error" id="pErr"></div>
+      <div class="sheet-actions"><button type="button" class="btn ghost" id="pCancel">Отмена</button><button class="btn primary" type="submit">Сохранить</button></div>
+    </form>`, sh => {
+      sh.querySelector('#pCancel').onclick = closeSheet;
+      setTimeout(()=>sh.querySelector('#pAmount').focus(), 300);
+      sh.querySelector('#pForm').onsubmit = e => {
+        e.preventDefault();
+        const v = parseFloat(sh.querySelector('#pAmount').value.replace(/[\s\u00a0]/g,'').replace(',','.'));
+        const err = sh.querySelector('#pErr');
+        if(!isFinite(v) || v<=0){ err.textContent='Впиши сумму больше нуля'; return; }
+        if(v > rem + 1e-9){ err.textContent = `Больше остатка (${money(rem)})`; return; }
+        let closed = false;
+        change('частичный возврат', () => {
+          const now = new Date().toISOString();
+          const amt = Math.round(v*100)/100;
+          d.payments.push({amount:amt, at:now}); d.events.push({type:'pay', amount:amt, at:now});
+          if(remaining(d) <= 0){ closeDebt(d, now); closed = true; }
+        }, remaining(d) - v <= 0 ? 'Долг полностью возвращён' : `Осталось ${money(Math.max(0, rem - v))}`);
+        closeSheet(); render();
+        if(closed) burst(innerWidth/2, innerHeight/3);
+      };
+    });
+}
+
+/* Возврат голосом или фразой */
+function openReturn(p, heard){
+  const key = nameKey(p.name);
+  const st = stem(p.name);
+  const debts = state.debts.filter(d => d.status==='active' && d.direction===p.direction && (nameKey(d.name)===key || (st.length>=2 && stem(d.name)===st)))
+    .sort((a,b)=> new Date(a.createdAt) - new Date(b.createdAt));
+  const who = p.direction==='owed' ? `${esc(p.name || '?')} возвращает тебе` : `Ты возвращаешь ${esc(p.name || '?')}`;
+  if(!p.name || !debts.length){
+    openSheet(`<h2>Возврат</h2><div class="heard">Распознано: «${esc(heard)}»</div>
+      <p>${p.name ? `У ${esc(p.name)} нет активных долгов в эту сторону.` : 'Не понял, кто вернул деньги.'}</p>
+      <div class="sheet-actions"><button class="btn ghost" id="rCancel">Отмена</button><button class="btn primary" id="rNew">Записать как новый долг</button></div>`, sh => {
+        sh.querySelector('#rCancel').onclick = closeSheet;
+        sh.querySelector('#rNew').onclick = () => openForm({heard, prefill:{name:p.name, amount:p.amount, direction: p.direction==='owed' ? 'owe' : 'owed'}});
+      });
+    return;
+  }
+  const realName = debts[0].name;
+  const total = debts.reduce((a,d)=>a+remaining(d),0);
+  let amount = p.full ? total : p.amount;
+  const over = amount > total + 1e-9;
+  if(over) amount = total;
+  // предпросмотр: с какого долга сколько спишется
+  let left = amount; const plan = [];
+  for(const d of debts){ if(left <= 0) break; const take = Math.min(remaining(d), left); plan.push({d, take, after: Math.round((remaining(d)-take)*100)/100}); left = Math.round((left-take)*100)/100; }
+  openSheet(`<h2>Возврат</h2><div class="heard">Распознано: «${esc(heard)}»</div>
+    <p><b>${p.direction==='owed' ? esc(realName)+' возвращает тебе' : 'Ты возвращаешь '+esc(realName)}</b> ${money(amount)}</p>
+    ${over ? `<p class="error">Сказано ${money(p.amount)}, но всего долга ${money(total)}. Спишу только ${money(total)}.</p>` : ''}
+    <div class="section-title">Спишется</div>
+    ${plan.map(x=>`<div class="row"><div><div style="font-weight:700">${money(x.take)} из долга от ${fmtDate(x.d.createdAt)}</div>
+      <div class="small">${x.after>0 ? 'останется '+money(x.after) : 'долг закроется'}</div></div></div>`).join('')}
+    <p class="small" style="margin-top:10px">После этого ${p.direction==='owed' ? esc(realName)+' будет должен' : 'ты будешь должен'} ${money(Math.max(0,total-amount))}.</p>
+    <div class="sheet-actions"><button class="btn ghost" id="rCancel">Отмена</button><button class="btn primary" id="rOk">Сохранить</button></div>`, sh => {
+      sh.querySelector('#rCancel').onclick = closeSheet;
+      sh.querySelector('#rOk').onclick = () => {
+        let closedAny = false;
+        change('возврат', () => {
+          const now = new Date().toISOString();
+          plan.forEach(x => {
+            if(x.take <= 0) return;
+            x.d.payments.push({amount:x.take, at:now}); x.d.events.push({type:'pay', amount:x.take, at:now});
+            if(remaining(x.d) <= 0){ closeDebt(x.d, now); closedAny = true; }
+          });
+        }, total-amount <= 0 ? 'Все долги закрыты' : `Списано ${money(amount)}`);
+        closeSheet(); render();
+        if(closedAny) burst(innerWidth/2, innerHeight/3);
+      };
+    });
+}
+
+/* Карточка человека: итог, все записи, история */
+const EV_TEXT = {
+  create:(d,e)=> d.direction==='owed' ? `Взял в долг ${money(e.amount ?? d.amount)}` : `Дал тебе в долг ${money(e.amount ?? d.amount)}`,
+  pay:(d,e)=> (d.direction==='owed' ? 'Вернул ' : 'Ты вернул ') + money(e.amount||0) + (e.amount < d.amount ? ' (частично)' : ''),
+  close:()=> 'Долг закрыт',
+  edit:()=> 'Изменено',
+  restore:()=> 'Восстановлено в активные'
+};
+function openPerson(name){
+  const key = nameKey(name);
+  const list = state.debts.filter(d=>nameKey(d.name)===key).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const t = totals(list);
+  const net = t.owed - t.owe;
+  const netText = net>0 ? `${esc(name)} должен тебе <b>${money(net)}</b>` :
+                  net<0 ? `Ты должен ${esc(name)} <b>${money(-net)}</b>` : 'Никто никому не должен';
+  const events = [];
+  list.forEach(d => d.events.forEach(e => events.push({d, e})));
+  events.sort((a,b)=> new Date(b.e.at) - new Date(a.e.at));
+  openSheet(`<h2>${esc(name)}</h2>
+    <div class="person-total">${netText}<div class="meta" style="margin-top:6px">Тебе должен: ${money(t.owed)} · Ты должен: ${money(t.owe)}</div></div>
+    <div class="section-title">Записи (${list.length})</div>
+    ${list.map(d=>`<div class="row"><div><div style="font-weight:700">${d.direction==='owed'?'Мне должны':'Я должен'}${d.status==='returned'?' · возвращён':''}</div>
+      <div class="small">${fmtDate(d.createdAt)}${d.dueDate && d.status==='active' ? ' · до '+fmtDay(d.dueDate) : ''}${d.comment?' · '+esc(d.comment):''}</div></div>
+      <div style="font-weight:900;white-space:nowrap;color:${d.status==='returned'?'var(--muted)':d.direction==='owed'?'var(--green)':'var(--red)'}">${money(d.status==='returned'?d.amount:remaining(d))}</div></div>`).join('')}
+    <div class="section-title">История</div>
+    <div class="timeline">${events.map(({d,e}) => `<div class="tl ${esc(e.type)} ${d.direction}"><div class="t">${esc((EV_TEXT[e.type]||(()=>e.type))(d,e))}</div><div class="d">${fmtDate(e.at)}</div></div>`).join('')}</div>
+    <div class="sheet-actions"><button class="btn ghost" id="pcClose">Закрыть</button><button class="btn primary" id="pcAdd">+ Ещё запись</button></div>`,
+    sh => {
+      sh.querySelector('#pcClose').onclick = closeSheet;
+      sh.querySelector('#pcAdd').onclick = () => openForm({prefill:{name}});
+    });
+}
+
+/* ========================= Меню и настройки ========================= */
+const menuRoot = document.getElementById('menuRoot');
+function closeMenu(){ menuRoot.innerHTML=''; }
+document.getElementById('menuBtn').onclick = e => {
+  e.stopPropagation();
+  if(menuRoot.innerHTML){ closeMenu(); return; }
+  menuRoot.innerHTML = `<div class="menu" role="menu">
+    <button data-m="undo" ${undoStack.length?'':'disabled'}>↶ Отменить последнее действие</button>
+    <button data-m="install" class="${isStandalone()?'hidden':''}">⤓ Установить приложение</button>
+    <button data-m="settings">⚙ Настройки</button>
+  </div>`;
+  menuRoot.querySelector('.menu').onclick = ev => {
+    const b = ev.target.closest('[data-m]'); if(!b) return;
+    closeMenu();
+    if(b.dataset.m==='undo') undo();
+    if(b.dataset.m==='install') doInstall();
+    if(b.dataset.m==='settings') openSettings();
+  };
+};
+document.addEventListener('click', e => { if(menuRoot.innerHTML && !e.target.closest('.menu')) closeMenu(); });
+document.getElementById('undoBtn').onclick = undo;
+
+function openSettings(){
+  const curs = ['₽','$','€','₸','₴','сом','сум','£','₺','AED'];
+  const s = state.settings;
+  const notifState = !('Notification' in window) ? 'unsupported' : Notification.permission;
+  openSheet(`<h2>Настройки</h2>
+    <div class="setting-group"><h3>Безопасность</h3>
+      <div class="toggle-row"><div><b>Код на вход</b><div class="sub">${s.pinHash ? 'Включён. Приложение просит код при открытии.' : 'Скрывает приложение от чужих глаз. Это не шифрование.'}</div></div>
+        <button class="sw ${s.pinHash?'on':''}" id="sPin" aria-label="Код на вход"></button></div>
+    </div>
+    <div class="setting-group"><h3>Напоминания о сроках</h3>
+      <div class="toggle-row"><div><b>Уведомления</b><div class="sub">${notifState==='unsupported' ? 'Этот браузер не умеет показывать уведомления.' : notifState==='denied' ? 'Уведомления запрещены в настройках браузера для этого сайта.' : 'Когда подходит срок, придёт уведомление.'}</div></div>
+        <button class="sw ${s.notify && notifState==='granted'?'on':''}" id="sNotify" aria-label="Уведомления о сроках" ${notifState==='unsupported'?'disabled':''}></button></div>
+      <p class="small" style="margin-top:8px">Напоминание всегда показывается вверху, когда открываешь приложение. Системное уведомление приходит при открытии приложения, а если оно установлено на телефон, Chrome может проверять сроки и в фоне примерно раз в день (это решает сам телефон).</p>
+    </div>
+    <div class="setting-group"><h3>Валюта</h3>
+      <select class="input" id="sCur">${curs.map(c=>`<option ${c===s.currency?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="setting-group"><h3>Приложение</h3>
+      <div class="stack">
+        <button class="btn ${isStandalone()?'hidden':''}" id="sInstall">⤓ Установить на телефон</button>
+        <button class="btn" id="sExport">Сохранить копию данных в файл</button>
+        <button class="btn" id="sImport">Загрузить данные из файла</button>
+      </div></div>
+    <div class="setting-group"><h3>Данные</h3>
+      <button class="btn danger block" id="sClear">Очистить все данные</button></div>
+    <button class="btn ghost block" id="sClose">Готово</button>
+    <p class="small" style="text-align:center;margin-top:12px">Записей: ${state.debts.length}. Данные хранятся только на этом телефоне.</p>`,
+    sh => {
+      sh.querySelector('#sCur').onchange = e => { change('смена валюты', () => { state.settings.currency = e.target.value; }, 'Валюта изменена'); render(); };
+      sh.querySelector('#sExport').onclick = exportData;
+      sh.querySelector('#sImport').onclick = () => document.getElementById('importFile').click();
+      sh.querySelector('#sInstall').onclick = () => { closeSheet(); doInstall(); };
+      sh.querySelector('#sClear').onclick = () => confirmDialog('Очистить все данные?', 'Все записи будут удалены с этого телефона. Сразу после этого можно нажать «Отменить».', 'Очистить', () => {
+        change('очистка данных', () => { state.debts = []; }, 'Все данные удалены'); render();
+      });
+      sh.querySelector('#sClose').onclick = closeSheet;
+      sh.querySelector('#sPin').onclick = () => { if(state.settings.pinHash) disablePinFlow(); else setPinFlow(); };
+      sh.querySelector('#sNotify').onclick = async () => {
+        if(state.settings.notify){ state.settings.notify = false; save(); openSettings(); return; }
+        if(!('Notification' in window)) return;
+        let perm = Notification.permission;
+        if(perm === 'default'){ try{ perm = await Notification.requestPermission(); }catch(e){} }
+        if(perm === 'granted'){
+          state.settings.notify = true; save();
+          registerPeriodic();
+          checkDueNotifications(true);
+          toast('Напоминания включены');
+        } else toast('Без разрешения уведомления не придут');
+        openSettings();
+      };
+    });
+}
+
+function exportData(){
+  const data = JSON.stringify({app:'moi-dolgi', version:2, exportedAt:new Date().toISOString(), settings:{currency:state.settings.currency}, debts:state.debts}, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const a = document.createElement('a');
+  const dt = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = `moi-dolgi-${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  toast('Файл сохранён');
+}
+document.getElementById('importFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; e.target.value=''; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const obj = JSON.parse(r.result);
+      const arr = Array.isArray(obj) ? obj : obj.debts;
+      if(!Array.isArray(arr)) throw new Error();
+      const debts = arr.map(fixDebt).filter(Boolean);
+      confirmDialog('Загрузить данные из файла?', `В файле записей: ${debts.length}. Текущие записи (${state.debts.length}) будут заменены. Потом можно нажать «Отменить».`, 'Загрузить', () => {
+        change('загрузка из файла', () => {
+          state.debts = debts;
+          if(obj.settings && obj.settings.currency) state.settings.currency = String(obj.settings.currency);
+        }, 'Данные загружены');
+        render();
+      }, false);
+    }catch(err){ toast('Этот файл не подходит'); }
+  };
+  r.readAsText(f);
+});
+
+/* ========================= Код на вход ========================= */
+const lockRoot = document.getElementById('lockRoot');
+async function hashPin(pin, salt){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function keypadHtml(title, sub){
+  return `<div class="lock" role="dialog" aria-modal="true">
+    <div class="coin-scene" style="width:64px;height:64px" aria-hidden="true"><div class="coin"><i></i><span style="font-size:30px">₽</span><span class="back" style="font-size:30px">₽</span></div></div>
+    <h2>${title}</h2><div class="small" id="lockSub">${sub||''}</div>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}
+      <button data-k="cancel" style="font-size:14px">${'Отмена'}</button><button data-k="0">0</button><button data-k="del" aria-label="Стереть">⌫</button></div>
+    <button class="small" id="lockForgot" style="min-height:44px;padding:0 12px">Забыли код?</button>
+  </div>`;
+}
+/* Показывает клавиатуру и отдаёт введённые 4 цифры в onDone; onDone возвращает true, если код подошёл */
+function askPin(title, sub, onDone, opts){
+  opts = opts || {};
+  lockRoot.innerHTML = keypadHtml(title, sub);
+  const root = lockRoot.firstElementChild;
+  const dots = root.querySelector('#dots');
+  let pin = '';
+  const paint = () => dots.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on', i < pin.length));
+  root.querySelector('[data-k=cancel]').style.visibility = opts.cancellable ? 'visible' : 'hidden';
+  root.querySelector('#lockForgot').classList.toggle('hidden', !opts.forgot);
+  root.querySelector('#lockForgot').onclick = forgotPin;
+  root.querySelector('.keypad').onclick = async e => {
+    const b = e.target.closest('[data-k]'); if(!b) return;
+    const k = b.dataset.k;
+    if(k==='cancel'){ lockRoot.innerHTML=''; if(opts.onCancel) opts.onCancel(); return; }
+    if(k==='del'){ pin = pin.slice(0,-1); paint(); return; }
+    if(pin.length >= 4) return;
+    pin += k; paint();
+    if(pin.length === 4){
+      const ok = await onDone(pin);
+      if(ok === false){ dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake'); if(navigator.vibrate) navigator.vibrate(120); pin=''; setTimeout(paint, 250); }
+    }
+  };
+}
+function setPinFlow(){
+  closeSheet();
+  askPin('Придумай код', 'Четыре цифры', async first => {
+    askPin('Повтори код', 'Ещё раз те же цифры', async second => {
+      if(second !== first){ toast('Коды не совпали, попробуй ещё раз'); setPinFlow(); return true; }
+      const salt = uid() + uid();
+      const h = await hashPin(first, salt);
+      state.settings.pinSalt = salt; state.settings.pinHash = h; save();
+      lockRoot.innerHTML = ''; toast('Код на вход включён'); openSettings();
+      return true;
+    }, {cancellable:true, onCancel: openSettings});
+    return true;
+  }, {cancellable:true, onCancel: openSettings});
+}
+function disablePinFlow(){
+  closeSheet();
+  askPin('Введи текущий код', 'Чтобы выключить код на вход', async pin => {
+    const h = await hashPin(pin, state.settings.pinSalt);
+    if(h !== state.settings.pinHash) return false;
+    state.settings.pinHash = null; state.settings.pinSalt = null; save();
+    lockRoot.innerHTML=''; toast('Код на вход выключен'); openSettings();
+    return true;
+  }, {cancellable:true, onCancel: openSettings});
+}
+let unlocked = false;
+function lockApp(){
+  if(!state.settings.pinHash) { unlocked = true; return; }
+  unlocked = false;
+  askPin('Мои долги', 'Введи код', async pin => {
+    const h = await hashPin(pin, state.settings.pinSalt);
+    if(h !== state.settings.pinHash) return false;
+    unlocked = true; lockRoot.innerHTML = '';
+    afterUnlock();
+    return true;
+  }, {forgot:true});
+}
+function forgotPin(){
+  lockRoot.innerHTML = `<div class="lock"><h2>Забыли код?</h2>
+    <p style="text-align:center;max-width:340px;margin:0">Без кода войти можно только одним способом: стереть все записи на этом телефоне. Если раньше ты сохранял копию в файл, её можно будет загрузить заново.</p>
+    <div class="stack" style="width:100%;max-width:340px">
+      <button class="btn danger" id="fgErase">Стереть все данные и войти</button>
+      <button class="btn ghost" id="fgBack">Вернуться к вводу кода</button>
+    </div></div>`;
+  lockRoot.querySelector('#fgBack').onclick = lockApp;
+  lockRoot.querySelector('#fgErase').onclick = () => {
+    lockRoot.innerHTML = `<div class="lock"><h2>Точно стереть всё?</h2><p style="text-align:center;max-width:340px;margin:0">Все долги на этом телефоне будут удалены, и вернуть их будет нельзя.</p>
+      <div class="stack" style="width:100%;max-width:340px"><button class="btn danger" id="fgYes">Да, стереть</button><button class="btn ghost" id="fgNo">Нет</button></div></div>`;
+    lockRoot.querySelector('#fgNo').onclick = lockApp;
+    lockRoot.querySelector('#fgYes').onclick = () => {
+      state = {debts:[], settings: Object.assign(defaultSettings(), {currency: state.settings.currency})};
+      undoStack.length = 0; updateUndoBtn();
+      save(); lockRoot.innerHTML=''; unlocked = true; render(); toast('Данные стёрты');
+    };
+  };
+}
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  if(state.settings.pinHash && unlocked && hiddenAt && Date.now() - hiddenAt > 60000){ closeSheet(); lockApp(); }
+  else if(unlocked){ render(); checkDueNotifications(); }
+});
+
+/* ========================= Сроки и напоминания ========================= */
+let dueDismissedFor = '';
+let installEvt = null, updateWaiting = null;
+function dueList(){
+  return state.debts.filter(d => d.status==='active' && d.dueDate && daysUntil(d.dueDate) <= 1)
+    .sort((a,b)=> a.dueDate.localeCompare(b.dueDate));
+}
+function renderBanners(){
+  const box = document.getElementById('banners');
+  let html = '';
+  if(updateWaiting){
+    html += `<div class="banner update glass"><span class="grow"><b>Доступна новая версия</b>Обнови, чтобы получить изменения</span><button class="btn primary" style="min-height:40px" id="bUpdate">Обновить</button></div>`;
+  }
+  const due = dueList();
+  const sig = due.map(d=>d.id+d.dueDate).join(',') + ymd(new Date());
+  if(due.length && dueDismissedFor !== sig){
+    const late = due.some(d => daysUntil(d.dueDate) < 0);
+    const lines = due.slice(0,3).map(d => {
+      const n = daysUntil(d.dueDate);
+      const when = n < 0 ? 'просрочен' : n === 0 ? 'сегодня' : 'завтра';
+      return `${esc(d.name)}: ${money(remaining(d))} (${d.direction==='owed'?'тебе':'ты'}, ${when})`;
+    }).join('<br>');
+    html += `<div class="banner due ${late?'overdue':''}"><span class="grow"><b>${late ? 'Есть просроченные долги' : 'Скоро срок возврата'}</b>${lines}${due.length>3?`<br>и ещё ${due.length-3}`:''}</span><button class="x" id="bDueX" aria-label="Скрыть">✕</button></div>`;
+  }
+  if(!isStandalone() && !state.settings.installDismissed){
+    html += `<div class="banner install"><span class="grow"><b>Установи «Мои долги» на телефон</b>Будет открываться как обычное приложение</span><button class="btn" id="bInstall">Установить</button><button class="x" id="bInstallX" aria-label="Скрыть" style="color:#fff">✕</button></div>`;
+  }
+  box.innerHTML = html;
+  const u = box.querySelector('#bUpdate'); if(u) u.onclick = applyUpdate;
+  const dx = box.querySelector('#bDueX'); if(dx) dx.onclick = () => { dueDismissedFor = sig; renderBanners(); };
+  const bi = box.querySelector('#bInstall'); if(bi) bi.onclick = doInstall;
+  const bx = box.querySelector('#bInstallX'); if(bx) bx.onclick = () => { state.settings.installDismissed = true; save(); renderBanners(); };
+}
+async function checkDueNotifications(force){
+  if(!state.settings.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const today = ymd(new Date());
+  const notified = state.settings.notified || {};
+  const due = dueList().filter(d => force || notified[d.id] !== today);
+  if(!due.length) return;
+  let reg = null;
+  try{ reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); }catch(e){}
+  for(const d of due){
+    const n = daysUntil(d.dueDate);
+    const title = n < 0 ? 'Просрочен долг' : n === 0 ? 'Срок возврата сегодня' : 'Срок возврата завтра';
+    const body = d.direction==='owed' ? `${d.name} должен тебе ${money(remaining(d))}` : `Ты должен ${d.name} ${money(remaining(d))}`;
+    try{
+      if(reg && reg.showNotification) await reg.showNotification(title, {body, tag:'due-'+d.id, icon:'icon-192.png', badge:'icon-192.png'});
+      else new Notification(title, {body, tag:'due-'+d.id, icon:'icon-192.png'});
+      notified[d.id] = today;
+    }catch(e){}
+  }
+  state.settings.notified = notified;
+  save();
+}
+async function registerPeriodic(){
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    if(!('periodicSync' in reg)) return;
+    const st = await navigator.permissions.query({name:'periodic-background-sync'});
+    if(st.state !== 'granted') return;
+    await reg.periodicSync.register('due-check', {minInterval: 12*60*60*1000});
+  }catch(e){}
+}
+
+/* ========================= Установка ========================= */
+function isStandalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderBanners(); });
+window.addEventListener('appinstalled', () => { installEvt = null; state.settings.installDismissed = true; save(); renderBanners(); toast('Приложение установлено'); });
+async function doInstall(){
+  if(isStandalone()){ toast('Приложение уже установлено'); return; }
+  if(installEvt){
+    installEvt.prompt();
+    try{ const r = await installEvt.userChoice; if(r && r.outcome === 'accepted'){ installEvt = null; } }catch(e){}
+    return;
+  }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  openSheet(`<h2>Как установить</h2>
+    ${ios ? `<p>На iPhone в Safari:</p><ol><li>Нажми кнопку <b>Поделиться</b> (квадрат со стрелкой) внизу экрана.</li><li>Выбери <b>На экран «Домой»</b>.</li><li>Нажми <b>Добавить</b>.</li></ol>`
+          : `<p>На Android в Chrome:</p><ol><li>Нажми меню <b>⋮</b> вверху справа.</li><li>Выбери <b>Установить приложение</b> или <b>Добавить на главный экран</b>.</li><li>Подтверди установку.</li></ol>
+             <p class="small">Если такого пункта нет, открой эту ссылку именно в Google Chrome.</p>`}
+    <button class="btn primary block" id="iOk">Понятно</button>`, sh => { sh.querySelector('#iOk').onclick = closeSheet; });
+}
+
+/* ========================= Голос ========================= */
+const micBtn = document.getElementById('micBtn');
+const orbWrap = document.getElementById('orbWrap');
+const micHint = document.getElementById('micHint');
+const liveText = document.getElementById('liveText');
+const micNotice = document.getElementById('micNotice');
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const DEFAULT_HINT = micHint.textContent;
+let rec = null, listening = false, finalText = '', gotError = false;
+
+function showNotice(msg){
+  micNotice.innerHTML = esc(msg) + '<br><button class="btn ghost" style="margin-top:10px;min-height:44px" id="noticeManual">Ввести вручную</button>';
+  micNotice.classList.remove('hidden');
+  document.getElementById('noticeManual').onclick = () => openForm();
+}
+function setListening(on){
+  listening = on;
+  micBtn.classList.toggle('listening', on);
+  orbWrap.classList.toggle('listening', on);
+  micHint.classList.toggle('live', on);
+  micHint.textContent = on ? 'Слушаю…' : DEFAULT_HINT;
+}
+micBtn.addEventListener('click', () => {
+  if(!SR){ showNotice('Этот браузер не умеет распознавать речь. Открой приложение в Google Chrome или добавь долг вручную.'); return; }
+  if(!window.isSecureContext){ showNotice('Микрофон работает только по защищённой ссылке (https).'); return; }
+  if(listening){ try{ rec.stop(); }catch(e){} return; }
+  micNotice.classList.add('hidden');
+  rec = new SR();
+  rec.lang = 'ru-RU'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+  finalText = ''; gotError = false; liveText.textContent = '';
+  rec.onstart = () => setListening(true);
+  rec.onresult = e => {
+    let interim = '', fin = '';
+    for(let i=0;i<e.results.length;i++){ const r = e.results[i]; if(r.isFinal) fin += r[0].transcript; else interim += r[0].transcript; }
+    finalText = (fin || finalText);
+    liveText.textContent = (fin + ' ' + interim).trim();
+  };
+  rec.onerror = e => {
+    gotError = true; setListening(false); liveText.textContent = '';
+    if(e.error==='not-allowed' || e.error==='service-not-allowed') showNotice('Доступ к микрофону запрещён. Разреши микрофон для этого сайта в настройках Chrome (значок замка рядом с адресом) или добавь долг вручную.');
+    else if(e.error==='no-speech') micHint.textContent = 'Не расслышал, нажми и скажи ещё раз';
+    else if(e.error==='network') showNotice('Для распознавания речи нужен интернет. Без него можно добавить долг вручную.');
+    else if(e.error==='audio-capture') showNotice('Не нашёл микрофон на устройстве.');
+    else if(e.error!=='aborted') showNotice('Не получилось распознать речь. Попробуй ещё раз или добавь вручную.');
+  };
+  rec.onend = () => {
+    setListening(false);
+    const text = (finalText || liveText.textContent || '').trim();
+    if(text) handlePhrase(text);
+    else if(!gotError) micHint.textContent = 'Не расслышал, нажми и скажи ещё раз';
+    setTimeout(()=>{ liveText.textContent=''; }, 400);
+  };
+  try{ rec.start(); }catch(e){ showNotice('Не удалось включить микрофон. Попробуй ещё раз.'); }
+});
+function handlePhrase(text){
+  const p = parsePhrase(text);
+  if(p.kind === 'return') openReturn(p, text);
+  else openForm({heard:text, prefill:p});
+}
+document.getElementById('phraseForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = document.getElementById('phraseInput');
+  const t = inp.value.trim(); if(!t) return;
+  inp.value=''; inp.blur();
+  handlePhrase(t);
+});
+
+/* ========================= 3D и эффекты ========================= */
+const balance = document.getElementById('balance');
+function tilt(el, x, y){
+  if(reducedMotion()) return;
+  const r = el.getBoundingClientRect();
+  const px = (x - r.left) / r.width - .5, py = (y - r.top) / r.height - .5;
+  el.style.transform = `rotateY(${px*14}deg) rotateX(${-py*14}deg)`;
+}
+balance.addEventListener('pointermove', e => tilt(balance, e.clientX, e.clientY));
+balance.addEventListener('pointerleave', () => { balance.style.transform = ''; });
+balance.addEventListener('touchmove', e => { const t = e.touches[0]; tilt(balance, t.clientX, t.clientY); }, {passive:true});
+balance.addEventListener('touchend', () => { balance.style.transform = ''; });
+// лёгкий наклон карты от наклона телефона (там, где браузер это даёт без запроса)
+if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function'){
+  let raf = 0;
+  window.addEventListener('deviceorientation', e => {
+    if(reducedMotion() || e.gamma == null) return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const g = Math.max(-20, Math.min(20, e.gamma)), b = Math.max(-20, Math.min(20, (e.beta||45) - 45));
+      balance.style.transform = `rotateY(${g*.5}deg) rotateX(${-b*.4}deg)`;
+    });
+  });
+}
+function burst(x, y){
+  if(reducedMotion()) return;
+  const el = document.createElement('div');
+  el.className = 'burst'; el.style.left = x+'px'; el.style.top = y+'px';
+  const colors = ['#5b4ff0','#8b5cf6','#22d3ee','#3ddc8a','#ffd34d','#ff6b7d'];
+  for(let i=0;i<26;i++){
+    const a = Math.random()*Math.PI*2, dist = 60 + Math.random()*90;
+    const p = document.createElement('i');
+    p.style.background = colors[i % colors.length];
+    p.style.setProperty('--x', Math.cos(a)*dist + 'px');
+    p.style.setProperty('--y', Math.sin(a)*dist - 40 + 'px');
+    p.style.setProperty('--r', (Math.random()*720-360) + 'deg');
+    el.appendChild(p);
+  }
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1000);
+}
+
+/* ========================= Прочее ========================= */
+document.getElementById('addManualBtn').onclick = () => openForm();
+document.getElementById('searchInput').addEventListener('input', e => { query = e.target.value; render(); });
+function setTab(t){
+  tab = t;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===t));
+  render();
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+document.querySelectorAll('#dateChips button').forEach(b => b.onclick = () => {
+  range = b.dataset.range;
+  document.querySelectorAll('#dateChips button').forEach(x=>x.classList.toggle('active', x===b));
+  document.getElementById('periodBox').classList.toggle('hidden', range !== 'period');
+  if(range === 'period' && !document.getElementById('pFrom').value){
+    document.getElementById('pFrom').value = ymd(addDays(new Date(), -30));
+    document.getElementById('pTo').value = ymd(new Date());
+  }
+  render();
+});
+['pFrom','pTo'].forEach(id => document.getElementById(id).addEventListener('change', render));
+document.querySelectorAll('#viewSwitch button').forEach(b => b.onclick = () => {
+  view = b.dataset.view;
+  document.querySelectorAll('#viewSwitch button').forEach(x=>x.classList.toggle('active', x===b));
+  render();
+});
+
+let snackTimer, toastTimer;
+function showSnack(msg){
+  const el = document.getElementById('snack');
+  document.getElementById('snackMsg').textContent = msg;
+  document.getElementById('snackUndo').classList.remove('hidden');
+  el.classList.add('show');
+  clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 6000);
+}
+function hideSnack(){ document.getElementById('snack').classList.remove('show'); }
+function toast(msg){
+  const el = document.getElementById('snack');
+  document.getElementById('snackMsg').textContent = msg;
+  document.getElementById('snackUndo').classList.add('hidden');
+  el.classList.add('show');
+  clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 2200);
+}
+document.getElementById('snackUndo').onclick = undo;
+window.addEventListener('storage', e => { if(e.key===KEY){ state = load(); render(); } });
+
+/* сервис-воркер и обновления */
+function applyUpdate(){
+  if(updateWaiting) updateWaiting.postMessage({type:'SKIP_WAITING'});
+}
+if('serviceWorker' in navigator && window.isSecureContext){
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if(refreshing) return; refreshing = true; location.reload(); });
+  window.addEventListener('load', async () => {
+    try{
+      const reg = await navigator.serviceWorker.register('service-worker.js');
+      const track = w => { if(!w) return; w.addEventListener('statechange', () => { if(w.state === 'installed' && navigator.serviceWorker.controller){ updateWaiting = w; renderBanners(); } }); };
+      if(reg.waiting && navigator.serviceWorker.controller){ updateWaiting = reg.waiting; renderBanners(); }
+      reg.addEventListener('updatefound', () => track(reg.installing));
+      if(state.settings.notify) registerPeriodic();
+    }catch(e){}
+  });
+}
+
+function afterUnlock(){ render(); checkDueNotifications(); }
+
+window.__test = {parsePhrase, parseDue, fixDebt}; // для автотестов
+save();          // сразу сохраняет записи в новом виде (старые поля не трогаются)
+render();
+updateUndoBtn();
+if(state.settings.pinHash) lockApp(); else { unlocked = true; afterUnlock(); }
+})();
+</script>
+</body>
+</html>
