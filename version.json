@@ -1,8 +1,8 @@
 {
- "code": 17,
- "name": "3.5",
+ "code": 18,
+ "name": "3.6",
  "url": "https://raw.githubusercontent.com/lisan-arabic/Moi_dolgi/skachat-video/Lovi.apk",
- "sha256": "02c6144b66daec51f42a74812dfd0e340709faa3fc0dd7ed623146891f493a7e",
- "notes": "Важные сообщения теперь видны прямо в приложении. Добавлен анонимный подсчёт: версия, Android и число скачанных видео. Ссылки и видео не передаются.",
+ "sha256": "fed517475b68be97743226e84b405de7ba1b45aa5b0f377d73f0c2099d36385c",
+ "notes": "Сообщения от разработчика приходят быстрее.",
  "free": true
 }
