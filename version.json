@@ -1,8 +1,8 @@
 {
- "code": 20,
- "name": "4.1",
+ "code": 21,
+ "name": "4.2",
  "url": "https://raw.githubusercontent.com/lisan-arabic/Moi_dolgi/skachat-video/Lovi.apk",
- "sha256": "28445cf5f991cd631839052ebdbfa41b89626192faffcca680b9b158cd72622a",
- "notes": "Видео, фото и звук из TikTok: приложение открывает ролик так же, как браузер, и берёт файл без водяного знака.",
+ "sha256": "40ee17b0a700c1e82521349aa1fa7dd54c91ba4e49159b3c4ed3d4b19bfbdaab",
+ "notes": "TikTok: видео без водяного знака, фото и звук, все виды ссылок и TikTok Lite. О новых версиях приложение теперь сообщает сразу.",
  "free": true
 }
