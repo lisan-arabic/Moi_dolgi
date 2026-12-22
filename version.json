@@ -1,8 +1,8 @@
 {
- "code": 18,
- "name": "3.6",
+ "code": 19,
+ "name": "4.0",
  "url": "https://raw.githubusercontent.com/lisan-arabic/Moi_dolgi/skachat-video/Lovi.apk",
- "sha256": "fed517475b68be97743226e84b405de7ba1b45aa5b0f377d73f0c2099d36385c",
- "notes": "Сообщения от разработчика приходят быстрее.",
+ "sha256": "5a0ba4242680a9fdd8047b066e96ff2b68f2b5f7dcf60782b0a72e77627f25b8",
+ "notes": "Анимация «Поймал!» поверх Instagram и YouTube, кнопка «Отправить» сразу после скачивания, просмотр удержанием, папки, обрезка видео без потери качества и итоги месяца.",
  "free": true
 }
