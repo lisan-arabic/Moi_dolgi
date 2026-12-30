@@ -1,0 +1,35 @@
+name: Lovi
+options: { bundleIdPrefix: app.vidgrab, deploymentTarget: { iOS: "16.0" } }
+targets:
+  Lovi:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Assets.xcassets
+      - { path: Res/m500.ttf, buildPhase: resources }
+      - { path: Res/m700.ttf, buildPhase: resources }
+      - { path: Res/web, type: folder, buildPhase: resources }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.vidgrab.lovi
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Лови
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: ru
+        UILaunchScreen: { UIColorName: "" }
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts: [m500.ttf, m700.ttf]
+        ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryAddUsageDescription: «Лови» сохраняет скачанные видео и фото в приложение «Фото».
+        CFBundleURLTypes: [{ CFBundleURLName: app.vidgrab.lovi, CFBundleURLSchemes: [lovi] }]
