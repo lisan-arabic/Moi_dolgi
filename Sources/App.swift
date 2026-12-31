@@ -21,7 +21,7 @@ struct Mark: View {
     var y: CGFloat = 0
     var body: some View { Canvas { c, z in
         let u = z.width / 100, st = StrokeStyle(lineWidth: 10 * u, lineCap: .round, lineJoin: .round); var g = Path()
-        g.move(to: CGPoint(x: 28 * u, y: 50 * u)); g.addLine(to: CGPoint(x: 28 * u, y: 39 * u)); g.addArc(center: CGPoint(x: 50 * u, y: 39 * u), radius: 22 * u, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false); g.addLine(to: CGPoint(x: 72 * u, y: 50 * u)); c.stroke(g, with: .color(.snow), style: st)
+        g.move(to: CGPoint(x: 28 * u, y: 50 * u)); g.addLine(to: CGPoint(x: 28 * u, y: 39 * u)); g.addArc(tangent1End: CGPoint(x: 28 * u, y: 17 * u), tangent2End: CGPoint(x: 50 * u, y: 17 * u), radius: 22 * u); g.addArc(tangent1End: CGPoint(x: 72 * u, y: 17 * u), tangent2End: CGPoint(x: 72 * u, y: 39 * u), radius: 22 * u); g.addLine(to: CGPoint(x: 72 * u, y: 50 * u)); c.stroke(g, with: .color(.snow), style: st)
         var a = Path(); let t = y * u; a.move(to: CGPoint(x: 50 * u, y: 39 * u + t)); a.addLine(to: CGPoint(x: 50 * u, y: 80 * u + t)); a.move(to: CGPoint(x: 34 * u, y: 65 * u + t)); a.addLine(to: CGPoint(x: 50 * u, y: 81 * u + t)); a.addLine(to: CGPoint(x: 66 * u, y: 65 * u + t)); c.stroke(a, with: .color(.sun), style: st)
     }.accessibilityHidden(true) }
 }
