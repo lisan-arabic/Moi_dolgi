@@ -5,11 +5,11 @@ jobs:
   build:
     strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15, macos-15-intel] } }
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - run: bash ci.sh build
-      - run: bash ci.sh sim
+      - { run: bash ci.sh sim, timeout-minutes: 35 }
       - name: publish
         if: always()
         run: |
