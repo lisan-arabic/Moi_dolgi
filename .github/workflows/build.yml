@@ -3,7 +3,7 @@ on: { push: { branches: [lovi-ios] } }
 permissions: { contents: write }
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +31,6 @@ jobs:
       - name: publish
         if: always()
         run: |
-          cp out -R /tmp/res; cd /tmp/res; for p in *.png; do [ -f "$p" ] && sips -Z 1100 "$p" >/dev/null; done
+          mkdir -p out; cp -R out /tmp/res; cd /tmp/res; for p in *.png; do [ -f "$p" ] && sips -Z 1100 "$p" >/dev/null; done
           git init -q -b lovi-ios-build; git config user.name lovi; git config user.email lovi@users.noreply.github.com; git add -A; git commit -qm "build $GITHUB_SHA"
           git push -qf https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY lovi-ios-build
