@@ -1,5 +1,5 @@
 name: Lovi iOS
-on: { push: { branches: [lovi-ios] } }
+on: { push: { branches: [lovi-ios], paths-ignore: ["cmd/**", ".github/workflows/cmd.yml"] } }
 permissions: { contents: write }
 jobs:
   build:
