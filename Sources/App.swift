@@ -28,7 +28,10 @@ struct Mark: View {
 
 struct Home: View {
     @EnvironmentObject var s: Store
-    @State private var text = "", settings = false, play: Item?, pulse = false
+    @State private var text = ""
+    @State private var settings = false
+    @State private var play: Item?
+    @State private var pulse = false
     @FocusState private var typing: Bool
     private let cols = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
     var body: some View {

@@ -71,7 +71,7 @@ enum Media {
         e.outputURL = out; e.outputFileType = .mp4; e.shouldOptimizeForNetworkUse = true; await e.export()
         if e.status != .completed { throw e.error ?? Fail("не удалось соединить звук") }
     }
-    static func playable(_ f: URL) async -> Bool { let a = AVURLAsset(url: f); return ((try? await a.loadTracks(withMediaType: .video).isEmpty == false) ?? false) && ((try? await a.load(.isPlayable)) ?? false) }
+    static func playable(_ f: URL) async -> Bool { let a = AVURLAsset(url: f); let t = (try? await a.loadTracks(withMediaType: .video)) ?? []; let p = (try? await a.load(.isPlayable)) ?? false; return !t.isEmpty && p }
 
     static func photos(_ f: URL, photo: Bool) async throws {
         let s = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
