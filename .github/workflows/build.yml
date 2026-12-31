@@ -3,7 +3,8 @@ on: { push: { branches: [lovi-ios] } }
 permissions: { contents: write }
 jobs:
   build:
-    runs-on: macos-latest
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15, macos-15-intel] } }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
