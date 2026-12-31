@@ -1,0 +1,11 @@
+workflows:
+  lovi:
+    name: Lovi iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 50
+    environment: { xcode: latest }
+    triggering: { events: [push], branch_patterns: [{ pattern: lovi-ios, include: true }] }
+    scripts:
+      - { name: build, script: bash ci.sh build }
+      - { name: simulator, script: bash ci.sh sim, ignore_failure: true }
+    artifacts: [out/**]
