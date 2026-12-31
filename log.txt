@@ -1,0 +1,61 @@
+Xcode 16.4
+Build version 16F6
+total 19392
+drwxr-xr-x   4 runner  staff      128 Dec 31 02:46 .
+drwxr-xr-x  18 runner  staff      576 Dec 31 02:46 ..
+-rw-r--r--   1 runner  staff       30 Dec 31 02:39 log.txt
+-rw-r--r--   1 runner  staff  9924356 Dec 31 02:46 Lovi.ipa
+02:46:49 сборка для имитации
+02:47:46 включаю 719BA7E6-D62E-4C2E-9DF3-5BDDC81415B9
+02:51:40 ставлю
+02:55:37 открываю
+02:56:49 проверяю ссылки
+02:58:36 готово
+7C3E49DA-5948-451F-AE1A-136B945E9406.mp4 3229754
+Duration: 19.481 seconds (19481/1000)
+Track count: 2
+Track 1: Video 'vide'
+	Format Description 1:
+		Format: HEVC 'hvc1'
+		Dimensions: 1920 x 1080
+		Presentation Dimensions: 1920 x 1080
+	System support for decoding this track: Yes
+	Duration: 19.467 seconds
+	Minimum sample duration: 512/15360 seconds
+	Index   Media Start  Media Duration   Track Start  Track Duration 
+Track 2: Sound 'soun'
+	Format Description 1:
+		Format: MPEG-4 HE AAC V2 'aacp'
+C8A8C0E7-9D64-479E-A95F-E7F1C71A5297.mp4 1949801
+Duration: 4.966 seconds (4966/1000)
+Track count: 1
+Track 1: Video 'vide'
+	Format Description 1:
+		Format: H.264 'avc1'
+		Dimensions: 720 x 1280
+		Presentation Dimensions: 720 x 1280
+	System support for decoding this track: Yes
+	Duration: 4.967 seconds
+	Minimum sample duration: 512/15360 seconds
+	Index   Media Start  Media Duration   Track Start  Track Duration 
+0C70E6CF-DC49-4DF0-A09A-103BA25C9D94.jpg 45290
+247930D8-F2E3-46DD-ACD1-5C7084E81D2F.jpg 186332
+4695C8FC-18B7-4251-9C30-F268D02AEECE.jpg 261040
+4C0128E9-3D63-47CF-AB7C-FE9E3BB17258.jpg 168032
+4E957CCC-BFAE-4D95-9731-C06C4B63BEC0.jpg 142562
+56CB3DCC-B487-4D70-AB7C-8DAA076979CE.jpg 87536
+5B1C527D-0C21-440C-9D02-35F21D07971F.jpg 124535
+5CDCAB7E-7ABC-4954-A2E8-73B11033E435.jpg 92014
+62D75535-EF28-49B8-AD58-A8B79BB8FC6B.jpg 376063
+7FDDE8E1-71B5-45F0-B808-80453447C978.jpg 194625
+9D95CE86-2781-4865-A322-FB03F4064E69.jpg 156707
+A69E0629-9A18-4533-85F1-46CAB1B7491A.jpg 524179
+B3F2EA14-1CAB-4C4A-9075-F4C0017C1803.jpg 209298
+B862AD95-A972-423D-B90B-0882D8343C25.jpg 106691
+C48BA83D-C0A0-4ECB-A7C6-EA4D8156ED82.jpg 154749
+CAE068ED-0E60-4A46-9DFF-61FD6F9A20CB.jpg 230198
+CC8DAF50-D2D7-44CC-8595-4ABC667906B8.jpg 73777
+CD79FE63-8DFB-4216-8A39-072763C38565.jpg 198392
+DB6764A1-A18A-4F9F-89F9-C6E17CFE4055.jpg 274284
+E8781976-54AC-44A0-9240-8BA981855DD1.jpg 195121
+EFAA8DA4-8B20-4F2D-B020-957DEA747873.jpg 361281
