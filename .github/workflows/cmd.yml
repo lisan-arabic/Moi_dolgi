@@ -2,22 +2,12 @@ name: Lovi command
 on: { push: { branches: [lovi-ios], paths: ['cmd/**', '.github/workflows/cmd.yml'] } }
 permissions: { contents: write }
 jobs:
-  sign:
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - run: mkdir -p /tmp/res; python3 cmd/probe.py > /tmp/res/log.txt 2>&1 || true
       - run: |
-          mkdir -p /tmp/res; cd cmd; python3 make.py; exec > >(tee /tmp/res/log.txt) 2>&1
-          sha256sum Lovi_unsigned.shortcut
-          curl -sS -m 30 https://sign.shortcuty.app/api/v1; echo
-          curl -sS -m 180 -D - -o /tmp/out --form 'file=@Lovi_unsigned.shortcut;filename=Lovi.shortcut' https://sign.shortcuty.app/api/v1/sign
-          if [ "$(head -c 4 /tmp/out)" = AEA1 ]; then cp /tmp/out /tmp/res/Lovi.shortcut; else head -c 600 /tmp/out; fi
-          echo; ls -la /tmp/res
-          (echo '#if canImport(FoundationNetworking)'; echo 'import FoundationNetworking'; echo '#endif'; cat net.swift) > /tmp/net.swift
-          timeout 240 swift /tmp/net.swift || true
-          sleep 1
-      - if: always()
-        run: |
           cd /tmp/res; git init -q -b lovi-cmd-build; git config user.name lovi; git config user.email lovi@users.noreply.github.com; git add -A; git commit -qm "cmd $GITHUB_SHA"
           git push -qf https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY lovi-cmd-build
