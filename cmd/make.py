@@ -28,11 +28,17 @@ class Each:
 def headers(**h): return {'Value':{'WFDictionaryFieldValueItems':[{'WFItemType':0,'WFKey':tok(k.replace('_','-')),'WFValue':tok(v)} for k,v in h.items()]},'WFSerializationType':'WFDictionaryFieldValue'}
 def get(r,ref='https://www.tiktok.com/',**extra): return do('downloadurl',WFURL=tok(r),WFHTTPMethod='GET',ShowHeaders=True,WFHTTPHeaders=headers(User_Agent=UA,Referer=ref,Accept_Language='ru,en;q=0.8',Accept='text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',Sec_Fetch_Mode='navigate',Sec_Fetch_Dest='document',Sec_Fetch_Site='none',**extra))
 def value(r,key): return do('getvalueforkey',WFInput=att(r),WFDictionaryKey=key,WFGetDictionaryValueType='Value')
-def first(r): return do('getitemfromlist',WFInput=att(r),WFItemSpecifier='First Item')
+def first(r,w='First Item'): return do('getitemfromlist',WFInput=att(r),WFItemSpecifier=w)
 def stop(t): do('alert',WFAlertActionTitle='Лови',WFAlertActionMessage=t,WFAlertActionCancelButtonShown=False); do('exit')
 HAS,NONE,CONTAINS,NOTCONTAINS,GREATER=100,101,99,999,2
 
-link=do('gettext',WFTextActionText=tok(first(do('detect.link',WFInput=att(INPUT)))))
+src=do('gettext',WFTextActionText=tok(INPUT,'\n',do('getclipboard')))
+# Кнопка «Разрешить всё» на странице: сразу вызывает все запросы iPhone, чтобы потом он не спрашивал
+with If(src,CONTAINS,WFConditionalActionString='lovi-allow'):
+    get('https://www.tiktok.com/robots.txt'); get('https://www.instagram.com/robots.txt')
+    do('savetocameraroll',WFInput=att(get('https://lisan-arabic.github.io/lisan/lovi/ios/ready.jpg')))
+    do('notification',WFNotificationActionTitle='Лови готова',WFNotificationActionBody='Скопируйте ссылку в TikTok или Instagram.'); do('exit')
+link=do('gettext',WFTextActionText=tok(first(do('detect.link',WFInput=att(src)))))
 # Автозапуск срабатывает при каждом выходе из TikTok, поэтому без ссылки молча заканчиваем
 ours=do('text.match',WFMatchTextPattern='https?://\\S*(tiktok|instagram)\\.com\\S*/(video|photo|reel|reels|p|tv|share|t)/\\S+|https?://(vm|vt)\\.tiktok\\.com/\\S+',text=tok(link))
 with If(ours,NONE): do('exit')
@@ -74,6 +80,7 @@ def probe(r):
         t=do('base64encode',WFInput=att(get(r,Range='bytes=0-99')),WFEncodeMode='Encode',WFBase64LineBreakMode='None')
         with If(do('text.match',WFMatchTextPattern='^AAAA',text=tok(t)),HAS): setv('Адрес',r)
 with If(var('Адреса'),HAS):
+    probe(first(var('Адреса'),'Last Item'))
     with Each(var('Адреса')): probe(ITEM)
 probe(value(item,'video.playAddr'))
 with If(var('Адрес'),NONE): fail('TikTok не отдал файл. Скопируйте ссылку ещё раз.')

@@ -1,7 +1,7 @@
 import plistlib,re,json
 W=plistlib.load(open('Lovi_unsigned.shortcut','rb'))['WFWorkflowActions']
 class Exit(Exception): pass
-def run(inp,site):
+def run(inp,site,clip=''):
     V={};O={};log=[]
     def R(r):
         t=r['Type']; return inp if t=='ExtensionInput' else O.get(r['OutputUUID']) if t=='ActionOutput' else V.get(r['VariableName'])
@@ -30,8 +30,8 @@ def run(inp,site):
                 j=end(i)
                 for it in T(p['WFInput']) or []: V['Repeat Item']=it; block(i+1,j)
                 i=j+1; continue
-            if n=='detect.link': r=re.findall(r'https?://\S+',str(inp))
-            elif n=='getitemfromlist': x=T(p['WFInput']); r=x if isinstance(x,re.Match) else (x or [None])[0]
+            if n=='detect.link': r=re.findall(r'https?://\S+',str(T(p['WFInput'])))
+            elif n=='getitemfromlist': x=T(p['WFInput']); r=x if isinstance(x,re.Match) else (x or [None])[-1 if p.get('WFItemSpecifier')=='Last Item' else 0]
             elif n=='gettext': r=T(p['WFTextActionText'])
             elif n=='url.expand': r=site['go'](T(p['URL']))
             elif n=='text.replace': r=T(p['WFInput']).replace(p['WFReplaceTextFind'],p['WFReplaceTextReplace'])
@@ -42,6 +42,7 @@ def run(inp,site):
             elif n=='text.match.getgroup': r=T(p['matches']).group(1)
             elif n=='detect.dictionary': r=json.loads(T(p['WFInput']))
             elif n=='getvalueforkey': r=path(T(p['WFInput']),p['WFDictionaryKey'])
+            elif n=='getclipboard': r=clip
             elif n=='number': r=0
             elif n=='setvariable': V[p['WFVariableName']]=T(p['WFInput'])
             elif n=='savetocameraroll': log.append('сохранено '+str(T(p['WFInput'])))
@@ -60,3 +61,5 @@ def site(h,to='https://www.tiktok.com/@a/video/5'): return {'go':lambda u:to,'ge
 it=lambda **k:pg({'itemInfo':{'itemStruct':k}})
 V=dict(bitrateInfo=[B(720,'h264-720'),B(1080,'1080'),B(576,'576')],playAddr='play'); L='https://vm.tiktok.com/ZM/'
 for n,i,s in [('видео',L,site(it(video=V))),('текст вокруг','Смотри '+L+' круто',site(it(video=V))),('без списка',L,site(it(video={'bitrateInfo':[],'playAddr':'play'}))),('все отказали',L,site(it(video={'bitrateInfo':[],'playAddr':'403'}))),('фото',L,site(it(imagePost={'images':[{'imageURL':{'urlList':['p1']}},{'imageURL':{'urlList':['p2']}}]},video={}),'https://www.tiktok.com/@a/photo/5')),('заглушка',L,site('<html>wait')),('удалено',L,site(pg({'statusCode':10204}))),('инста','https://www.instagram.com/reel/x/?igsh=1',dict(go=None,get=lambda u:'<a>{"video_versions":[{"type":101,"url":"https:\\/\\/x.cdn\\/v.mp4?a=1\\u0026b=2"}]}' if '/reel/' in u else 'ФАЙЛ '+u)),('инста фото','https://www.instagram.com/p/x/',site('нет')),('профиль','https://www.tiktok.com/@user',site('')),('чужая','https://ya.ru/video/1',site('')),('пусто','привет',site(''))]: print(n,'→',run(i,s))
+
+print('из буфера →',run('',site(it(video=V)),L)); print('разрешения →',run('lovi-allow',site('')))
