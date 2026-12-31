@@ -81,3 +81,7 @@ do('savetocameraroll',WFInput=att(do('setitemname',WFInput=att(get(var('Адре
 finish('Видео')
 W={'WFWorkflowActions':A,'WFWorkflowIcon':{'WFWorkflowIconStartColor':4274264319,'WFWorkflowIconGlyphNumber':59693},'WFWorkflowClientVersion':'2607.0.2','WFWorkflowMinimumClientVersion':900,'WFWorkflowMinimumClientVersionString':'900','WFWorkflowImportQuestions':[],'WFWorkflowTypes':['ActionExtension','WFWorkflowTypeShowInSearch'],'WFWorkflowInputContentItemClasses':['WFURLContentItem','WFStringContentItem','WFSafariWebPageContentItem'],'WFWorkflowOutputContentItemClasses':[],'WFWorkflowHasShortcutInputVariables':True,'WFWorkflowHasOutputFallback':False,'WFWorkflowNoInputBehavior':{'Name':'WFWorkflowNoInputBehaviorGetClipboard','Parameters':{}},'WFQuickActionSurfaces':[]}
 plistlib.dump(W,open('Lovi_unsigned.shortcut','wb'),fmt=plistlib.FMT_BINARY); print(len(A),'действий')
+
+# iOS 27: автозапуск вложен в саму команду, человеку остаётся включить переключатель
+W['WFWorkflowTriggers']=[{'WFTriggerIdentifier':'WFAppInFocusTrigger','WFTriggerSerializedParameters':{'WFSelectedApps':{'BundleIdentifier':b,'Name':n},'WFAppState':'closed'},'WFTriggerUUID':str(uuid.uuid4()).upper()} for b,n in (('com.zhiliaoapp.musically','TikTok'),('com.burbn.instagram','Instagram'))]
+plistlib.dump(W,open('Lovi27_unsigned.shortcut','wb'),fmt=plistlib.FMT_BINARY)
