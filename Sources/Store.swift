@@ -4,9 +4,20 @@ import UIKit
 
 struct Item: Identifiable, Codable, Equatable {
     enum State: String, Codable { case wait, work, done, fail }
-    var id = UUID(), url: String, title = "", author = "", file = "", quality = "", error = "", state = State.wait, photo = false, inPhotos = false, when = Date()
-    var progress: Double = -1, step = ""
-    enum CodingKeys: CodingKey { case id, url, title, author, file, quality, error, state, photo, inPhotos, when }
+    var id: UUID = UUID()
+    var url: String
+    var title: String = ""
+    var author: String = ""
+    var file: String = ""
+    var quality: String = ""
+    var error: String = ""
+    var state: State = .wait
+    var photo: Bool = false
+    var inPhotos: Bool = false
+    var when: Date = Date()
+    var progress: Double = -1
+    var step: String = ""
+    enum CodingKeys: String, CodingKey { case id, url, title, author, file, quality, error, state, photo, inPhotos, when }
 }
 
 @MainActor final class Store: ObservableObject {
