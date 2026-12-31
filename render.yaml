@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: lovi
+    name: lovi-video-app
     runtime: python
     plan: free
     branch: lovi-web
