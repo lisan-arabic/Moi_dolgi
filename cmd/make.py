@@ -26,7 +26,7 @@ class Each:
         s.g=str(uuid.uuid4()).upper(); A.append({'WFWorkflowActionIdentifier':P+'repeat.each','WFWorkflowActionParameters':dict(GroupingIdentifier=s.g,WFControlFlowMode=0,WFInput=att(s.r))})
     def __exit__(s,*a): A.append({'WFWorkflowActionIdentifier':P+'repeat.each','WFWorkflowActionParameters':dict(GroupingIdentifier=s.g,WFControlFlowMode=2,UUID=str(uuid.uuid4()).upper())})
 def headers(**h): return {'Value':{'WFDictionaryFieldValueItems':[{'WFItemType':0,'WFKey':tok(k.replace('_','-')),'WFValue':tok(v)} for k,v in h.items()]},'WFSerializationType':'WFDictionaryFieldValue'}
-def get(r,ref='https://www.tiktok.com/'): return do('downloadurl',WFURL=tok(r),WFHTTPMethod='GET',ShowHeaders=True,WFHTTPHeaders=headers(User_Agent=UA,Referer=ref,Accept_Language='ru,en;q=0.8',Accept='text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',Sec_Fetch_Mode='navigate',Sec_Fetch_Dest='document',Sec_Fetch_Site='none'))
+def get(r,ref='https://www.tiktok.com/',**extra): return do('downloadurl',WFURL=tok(r),WFHTTPMethod='GET',ShowHeaders=True,WFHTTPHeaders=headers(User_Agent=UA,Referer=ref,Accept_Language='ru,en;q=0.8',Accept='text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',Sec_Fetch_Mode='navigate',Sec_Fetch_Dest='document',Sec_Fetch_Site='none',**extra))
 def value(r,key): return do('getvalueforkey',WFInput=att(r),WFDictionaryKey=key,WFGetDictionaryValueType='Value')
 def first(r): return do('getitemfromlist',WFInput=att(r),WFItemSpecifier='First Item')
 def stop(t): do('alert',WFAlertActionTitle='Лови',WFAlertActionMessage=t,WFAlertActionCancelButtonShown=False); do('exit')
@@ -67,9 +67,16 @@ with If(pics,HAS):
     finish('Фото'); do('exit')
 with Each(value(item,'video.bitrateInfo')):
     w=value(ITEM,'PlayAddr.Width')
-    with If(w,GREATER,WFNumberValue=att(var('Ширина'))): setv('Ширина',w); setv('Адрес',first(value(ITEM,'PlayAddr.UrlList')))
-with If(var('Адрес'),NONE): setv('Адрес',value(item,'video.playAddr'))
-with If(var('Адрес'),NONE): fail('В этой ссылке нет видео.')
+    with If(w,GREATER,WFNumberValue=att(var('Ширина'))): setv('Ширина',w); setv('Адреса',value(ITEM,'PlayAddr.UrlList'))
+# У ролика несколько адресов, и часть отвечает отказом. Берём начало файла: mp4 начинается с трёх нулей, в base64 это AAAA
+def probe(r):
+    with If(var('Адрес'),NONE):
+        t=do('base64encode',WFInput=att(get(r,Range='bytes=0-99')),WFEncodeMode='Encode',WFBase64LineBreakMode='None')
+        with If(do('text.match',WFMatchTextPattern='^AAAA',text=tok(t)),HAS): setv('Адрес',r)
+with If(var('Адреса'),HAS):
+    with Each(var('Адреса')): probe(ITEM)
+probe(value(item,'video.playAddr'))
+with If(var('Адрес'),NONE): fail('TikTok не отдал файл. Скопируйте ссылку ещё раз.')
 do('savetocameraroll',WFInput=att(do('setitemname',WFInput=att(get(var('Адрес'))),WFName='Lovi.mp4',WFDontIncludeFileExtension=True)))
 finish('Видео')
 W={'WFWorkflowActions':A,'WFWorkflowIcon':{'WFWorkflowIconStartColor':4274264319,'WFWorkflowIconGlyphNumber':59693},'WFWorkflowClientVersion':'2607.0.2','WFWorkflowMinimumClientVersion':900,'WFWorkflowMinimumClientVersionString':'900','WFWorkflowImportQuestions':[],'WFWorkflowTypes':['ActionExtension','WFWorkflowTypeShowInSearch'],'WFWorkflowInputContentItemClasses':['WFURLContentItem','WFStringContentItem','WFSafariWebPageContentItem'],'WFWorkflowOutputContentItemClasses':[],'WFWorkflowHasShortcutInputVariables':True,'WFWorkflowHasOutputFallback':False,'WFWorkflowNoInputBehavior':{'Name':'WFWorkflowNoInputBehaviorGetClipboard','Parameters':{}},'WFQuickActionSurfaces':[]}

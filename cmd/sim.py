@@ -36,6 +36,7 @@ def run(inp,site):
             elif n=='url.expand': r=site['go'](T(p['URL']))
             elif n=='text.replace': r=T(p['WFInput']).replace(p['WFReplaceTextFind'],p['WFReplaceTextReplace'])
             elif n=='downloadurl': r=site['get'](T(p['WFURL']))
+            elif n=='base64encode': r='AAAAIGZ0' if str(T(p['WFInput'])).startswith('ФАЙЛ') else 'PEhUTUw='
             elif n=='setitemname': r=T(p['WFInput'])
             elif n=='text.match': r=re.search(p['WFMatchTextPattern'],T(p['text']) or '')
             elif n=='text.match.getgroup': r=T(p['matches']).group(1)
@@ -53,9 +54,9 @@ def run(inp,site):
     try: block(0,len(W))
     except Exit: pass
     return log
-B=lambda w,u:{'PlayAddr':{'Width':w,'UrlList':[u,'x']}}
+B=lambda w,u:{'PlayAddr':{'Width':w,'UrlList':['403',u]}}
 def pg(s): return '<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">'+json.dumps({'__DEFAULT_SCOPE__':{'webapp.video-detail':s}})+'</script>'
-def site(h,to='https://www.tiktok.com/@a/video/5'): return {'go':lambda u:to,'get':lambda u:h if '/video/5' in u else 'ФАЙЛ '+u}
+def site(h,to='https://www.tiktok.com/@a/video/5'): return {'go':lambda u:to,'get':lambda u:h if '/video/5' in u else '<HTML>' if u in('403',None,'') else 'ФАЙЛ '+u}
 it=lambda **k:pg({'itemInfo':{'itemStruct':k}})
 V=dict(bitrateInfo=[B(720,'h264-720'),B(1080,'1080'),B(576,'576')],playAddr='play'); L='https://vm.tiktok.com/ZM/'
-for n,i,s in [('видео',L,site(it(video=V))),('текст вокруг','Смотри '+L+' круто',site(it(video=V))),('без списка',L,site(it(video={'bitrateInfo':[],'playAddr':'play'}))),('фото',L,site(it(imagePost={'images':[{'imageURL':{'urlList':['p1']}},{'imageURL':{'urlList':['p2']}}]},video={}),'https://www.tiktok.com/@a/photo/5')),('заглушка',L,site('<html>wait')),('удалено',L,site(pg({'statusCode':10204}))),('инста','https://www.instagram.com/reel/x/?igsh=1',dict(go=None,get=lambda u:'<a>{"video_versions":[{"type":101,"url":"https:\\/\\/x.cdn\\/v.mp4?a=1\\u0026b=2"}]}' if '/reel/' in u else 'ФАЙЛ '+u)),('инста фото','https://www.instagram.com/p/x/',site('нет')),('профиль','https://www.tiktok.com/@user',site('')),('чужая','https://ya.ru/video/1',site('')),('пусто','привет',site(''))]: print(n,'→',run(i,s))
+for n,i,s in [('видео',L,site(it(video=V))),('текст вокруг','Смотри '+L+' круто',site(it(video=V))),('без списка',L,site(it(video={'bitrateInfo':[],'playAddr':'play'}))),('все отказали',L,site(it(video={'bitrateInfo':[],'playAddr':'403'}))),('фото',L,site(it(imagePost={'images':[{'imageURL':{'urlList':['p1']}},{'imageURL':{'urlList':['p2']}}]},video={}),'https://www.tiktok.com/@a/photo/5')),('заглушка',L,site('<html>wait')),('удалено',L,site(pg({'statusCode':10204}))),('инста','https://www.instagram.com/reel/x/?igsh=1',dict(go=None,get=lambda u:'<a>{"video_versions":[{"type":101,"url":"https:\\/\\/x.cdn\\/v.mp4?a=1\\u0026b=2"}]}' if '/reel/' in u else 'ФАЙЛ '+u)),('инста фото','https://www.instagram.com/p/x/',site('нет')),('профиль','https://www.tiktok.com/@user',site('')),('чужая','https://ya.ru/video/1',site('')),('пусто','привет',site(''))]: print(n,'→',run(i,s))

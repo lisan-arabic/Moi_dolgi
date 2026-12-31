@@ -7,7 +7,22 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p /tmp/res; python3 cmd/probe.py > /tmp/res/log.txt 2>&1 || true
+      - run: mkdir -p /tmp/res; python3 cmd/range.py > /tmp/res/probe.txt 2>&1 || true
       - run: |
+          cd /tmp/res; git init -q -b lovi-cmd-probe; git config user.name lovi; git config user.email lovi@users.noreply.github.com; git add -A; git commit -qm "cmd $GITHUB_SHA"
+          git push -qf https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY lovi-cmd-probe
+  sign:
+    strategy: { fail-fast: false, matrix: { mac: [macos-latest, macos-15, macos-26, macos-15-intel, macos-14] } }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/res; cd cmd; python3 make.py; exec > >(tee /tmp/res/log.txt) 2>&1
+          cp Lovi_unsigned.shortcut "/tmp/Лови.shortcut"
+          (shortcuts sign --mode anyone --input "/tmp/Лови.shortcut" --output /tmp/res/Lovi.shortcut & P=$!; for i in $(seq 1 60); do kill -0 $P 2>/dev/null || break; sleep 2; done; kill $P 2>/dev/null) || true
+          ls -la /tmp/res; head -c 4 /tmp/res/Lovi.shortcut || true; swift net.swift || true; sleep 1
+      - if: always()
+        run: |
           cd /tmp/res; git init -q -b lovi-cmd-build; git config user.name lovi; git config user.email lovi@users.noreply.github.com; git add -A; git commit -qm "cmd $GITHUB_SHA"
           git push -qf https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY lovi-cmd-build
