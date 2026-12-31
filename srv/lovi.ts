@@ -79,7 +79,7 @@ const hits = new Map<string, number[]>();
 function often(ip: string) { const n = Date.now(), a = (hits.get(ip) ?? []).filter((x) => x > n - 6e5); a.push(n); if (hits.size > 3000) hits.clear(); hits.set(ip, a); return a.length > 30; }
 
 Deno.serve(async (q) => {
-  const o = q.headers.get("origin") ?? "", ok = ORIGINS.includes(o), H: Record<string, string> = ok ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Expose-Headers": "Content-Length", "Access-Control-Max-Age": "86400", Vary: "Origin" } : {};
+  const o = q.headers.get("origin") ?? "", ok = ORIGINS.includes(o), H: Record<string, string> = ok ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Expose-Headers": "Content-Length", "Access-Control-Max-Age": "86400", Vary: "Origin" } : {};
   const say = (b: J, s = 200) => Response.json(b, { status: s, headers: { ...H, "Cache-Control": "no-store" } }), url = new URL(q.url);
   if (q.method === "OPTIONS") return new Response(null, { status: 204, headers: H });
   if (url.pathname.endsWith("/ping")) return say({ ok: true });
